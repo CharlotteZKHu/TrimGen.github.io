@@ -1,0 +1,140 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import StatBand from '../../components/StatBand.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import HeroTrace from '../../components/viz/HeroTrace.astro';
+import StaScheme from '../../components/viz/StaScheme.astro';
+import SensitivityExplorer from '../../components/viz/SensitivityExplorer.astro';
+import Workflow from '../../components/viz/Workflow.astro';
+import { products } from '../../data/products';
+import { docById, docHref } from '../../data/documents';
+
+const staProducts = products.filter((p) => p.platforms.includes('STA'));
+const pubs = docHref(docById['pub-sta']);
+
+const advantages = [
+  { icon: 'target', title: 'Sequencing-like accuracy', text: 'Three sequence-specific selection steps — specific PCR, selective primer extension and enzymatic nucleotide selection — then confirmation by both fragment size and dye colour.' },
+  { icon: 'chart', title: 'PCR-like sensitivity', text: 'An enzymatic reaction enriches the mutation signal 20–40× so 1–2% mutations stand out from the wild-type background.' },
+  { icon: 'spark', title: 'Clear-cut results', text: 'The readout shows only the wild-type and mutation peaks: “See the Peak, See the Mutation”.' },
+  { icon: 'layers', title: 'Multiplex in one tube', text: 'Detect every possible change at a target base — A to C, G or T — and multiple codons simultaneously.' },
+  { icon: 'beaker', title: 'Universal protocol', text: 'Add new targets by changing primers, not lab procedures. Build custom panels with STA™ Core Reagents.' },
+  { icon: 'globe', title: 'Established platform', text: 'In use in laboratories worldwide since 2004 and cited in many academic publications.' },
+];
+
+const instruments = ['3100', '3130', '3500', '3700'];
+---
+<Base title="STA™ Technology — Shifted Termination Assay" description="STA™ is TrimGen’s patented primer-extension method for mutation detection: 1–2% sensitivity, sequencing-like accuracy and multiplexing, in about 3 hours on a standard capillary sequencer.">
+  <PageHero
+    eyebrow="Technology · Shifted Termination Assay"
+    title="STA™: see the peak, see the mutation."
+    lead="TrimGen’s patented primer-extension chemistry enriches the mutation signal <strong>20–40×</strong> and reads it on the capillary sequencer you already own — detecting <strong>1–2%</strong> mutations in about <strong>3 hours</strong>."
+    crumbs={[{ label: 'Technology', href: '/technology' }, { label: 'STA™' }]}
+    split
+  >
+    <div class="btn-row">
+      <a class="btn btn-light" href="/products?platform=STA">STA™ products <Icon name="arrow" /></a>
+      {pubs && <a class="btn btn-outline-light" href={pubs} target="_blank" rel="noopener"><Icon name="file" /> Publications</a>}
+    </div>
+    <div slot="visual"><HeroTrace /></div>
+  </PageHero>
+
+  <div class="container stats-wrap">
+    <StatBand stats={[
+      { value: '1–2%', label: 'mutation detected in wild-type DNA' },
+      { value: '20–40×', label: 'mutation signal enrichment' },
+      { value: '~3 h', label: 'sample to result, 4 steps' },
+      { value: '2004', label: 'in labs worldwide since' },
+    ]} />
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>A primer-extension method that makes mutations easy to read.</h2>
+        <p class="lead">STA™ selectively extends a detection primer with several nucleotides, including fluorescent dye-labelled ones. An enzymatic step enriches the mutation signal, and the extended primers are separated on a capillary sequencer. Mutant and wild-type products differ in both <strong>size</strong> and <strong>colour</strong>.</p>
+      </div>
+      <StaScheme />
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Sensitivity</p>
+        <h2>Detect the mutations sequencing calls wild type.</h2>
+        <p class="lead">Sequencing generally cannot read mutations below about 15%. In side-by-side tests, STA™ identified a GAC mutation that Sanger sequencing missed. Try it below.</p>
+      </div>
+      <SensitivityExplorer />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Advantages</p>
+        <h2>Why labs choose STA™</h2>
+      </div>
+      <div class="grid grid-3">
+        {advantages.map((a, i) => (
+          <div class="card reveal" style={`transition-delay:${(i % 3) * 80}ms`}>
+            <span class="icon-badge"><Icon name={a.icon} /></span>
+            <h3>{a.title}</h3>
+            <p class="muted">{a.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark">
+    <div class="container">
+      <div class="split">
+        <div>
+          <p class="eyebrow">Workflow</p>
+          <h2>Four simple steps, about three hours.</h2>
+          <p>Use your existing sequencer. STA™ assays are designed for the industry-standard Applied Biosystems® Genetic Analyzers, with data analysis in GeneMapper® software.</p>
+          <ul class="instruments">
+            {instruments.map((m) => <li><span>{m}</span>Series</li>)}
+          </ul>
+        </div>
+        <Workflow type="sta" dark />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Compared with other methods</p>
+        <h2>Fills the gap between PCR, Sanger and NGS.</h2>
+      </div>
+      <div class="grid grid-3">
+        <div class="card vs"><span class="vs-tag">vs. PCR</span><h3>More mutations in a single test</h3><p class="muted">STA™ multiplexing tests every possible change at a codon, and several codons, in one tube.</p></div>
+        <div class="card vs"><span class="vs-tag">vs. Sanger</span><h3>Higher sensitivity</h3><p class="muted">Detects 1–2% mutant alleles where sequencing struggles below ~15%.</p></div>
+        <div class="card vs"><span class="vs-tag">vs. NGS</span><h3>3-hour results, a fraction of the cost</h3><p class="muted">A 3-hour test on your existing sequencer, at a fraction of the cost of NGS.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Products on STA™</p>
+        <h2>{staProducts.length} product lines run on this platform</h2>
+      </div>
+      <div class="grid grid-4">{staProducts.map((p) => <ProductCard product={p} compact />)}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .stats-wrap { position: relative; margin-top: -44px; z-index: 2; }
+  .stats-wrap :global(.stats) { box-shadow: var(--shadow-lg); }
+  .instruments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; list-style: none; padding: 0; margin: 28px 0 0; }
+  .instruments li { display: grid; gap: 2px; padding: 14px; border-radius: 12px; background: rgb(255 255 255 / 0.05); border: 1px solid rgb(148 163 200 / 0.16); font-size: 0.75rem; color: #8b9abb; text-align: center; }
+  .instruments span { font: 800 1.3rem var(--font-display); color: #fff; }
+  .vs-tag { display: inline-block; font: 600 0.78rem var(--font-mono); color: var(--brand); background: var(--brand-50); padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+</style>

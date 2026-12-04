@@ -1,0 +1,100 @@
+---
+import { tracePath } from '../../scripts/trace';
+
+/** Schematic STA™ readout for the home hero. Not real data. */
+const W = 520, H = 230;
+const peaks = [
+  { x: 0.16, h: 0.42, color: '#fb7185', label: 'G12V', size: '36 bp' },
+  { x: 0.47, h: 0.28, color: '#60a5fa', label: 'G12R', size: '46 bp' },
+  { x: 0.55, h: 0.36, color: '#fb7185', label: 'G12D', size: '47 bp' },
+  { x: 0.63, h: 0.22, color: '#4ade80', label: 'G12C', size: '48 bp' },
+  { x: 0.82, h: 0.9, color: '#e2e8f0', label: 'WT', size: '50 bp' },
+];
+const baseline = tracePath([], W, H, { noise: 0.025, seed: 7 });
+const ticks = [30, 35, 40, 45, 50, 55];
+---
+<figure class="readout" aria-label="Schematic STA electropherogram: four KRAS codon 12 mutation peaks and a wild-type peak, each identified by colour and fragment size">
+  <div class="bar">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="title">KRAS codon 12 · STA™ readout</span>
+    <span class="live"><span class="pulse"></span>3 h run</span>
+  </div>
+  <div class="plot">
+    <svg viewBox={`0 0 ${W} ${H + 26}`} role="img">
+      <defs>
+        {peaks.map((p, i) => (
+          <linearGradient id={`pg${i}`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color={p.color} stop-opacity="0.35" />
+            <stop offset="1" stop-color={p.color} stop-opacity="0" />
+          </linearGradient>
+        ))}
+      </defs>
+      {[0.25, 0.5, 0.75].map((g) => <line x1="0" x2={W} y1={H * g} y2={H * g} class="gridline" />)}
+      <path d={baseline} class="base" />
+      {peaks.map((p, i) => {
+        const d = tracePath([{ x: p.x, h: p.h, w: 0.014 }], W, H, { samples: 300 });
+        return (
+          <g class="peak" style={`--d:${0.25 + i * 0.18}s`}>
+            <path d={`${d} L${W} ${H} L0 ${H} Z`} fill={`url(#pg${i})`} class="area" />
+            <path d={d} stroke={p.color} class="line" pathLength="1" />
+            <g class="label" transform={`translate(${p.x * W} ${H - p.h * (H - 4) - 14})`}>
+              <text text-anchor="middle" fill={p.color}>{p.label}</text>
+            </g>
+          </g>
+        );
+      })}
+      <line x1="0" x2={W} y1={H} y2={H} class="axis" />
+      {ticks.map((t, i) => (
+        <text x={(i / (ticks.length - 1)) * (W - 24) + 12} y={H + 18} class="tick" text-anchor="middle">{t}</text>
+      ))}
+      <rect class="sweep" x="0" y="0" width="2" height={H} />
+    </svg>
+  </div>
+  <figcaption>
+    <div class="legend">
+      <span><i style="background:#fb7185"></i>Mutant (red dye)</span>
+      <span><i style="background:#60a5fa"></i>Mutant (blue)</span>
+      <span><i style="background:#4ade80"></i>Mutant (green)</span>
+      <span><i style="background:#e2e8f0"></i>Wild type</span>
+    </div>
+    <span class="schem">Schematic · fragment size (bp)</span>
+  </figcaption>
+</figure>
+
+<style>
+  .readout {
+    margin: 0; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, rgb(19 34 74 / 0.85), rgb(9 17 40 / 0.9));
+    border: 1px solid rgb(148 163 200 / 0.18);
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    backdrop-filter: blur(6px);
+  }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgb(148 163 200 / 0.14); font-size: 0.78rem; color: #93a3c5; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: rgb(148 163 200 / 0.3); }
+  .title { font-family: var(--font-mono); letter-spacing: 0.02em; color: #c3cde3; }
+  .live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgb(52 211 153 / 0.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgb(52 211 153 / 0); } 100% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0); } }
+
+  .plot { padding: 22px 18px 6px; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .gridline { stroke: rgb(148 163 200 / 0.1); stroke-dasharray: 3 5; }
+  .axis { stroke: rgb(148 163 200 / 0.35); }
+  .tick { fill: #6f80a6; font-size: 11px; font-family: var(--font-mono); }
+  .base { fill: none; stroke: rgb(148 163 200 / 0.35); stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s cubic-bezier(.6,.1,.2,1) var(--d) forwards; }
+  .area { opacity: 0; animation: fade 0.8s ease calc(var(--d) + 0.6s) forwards; }
+  .label { opacity: 0; animation: fade 0.5s ease calc(var(--d) + 0.9s) forwards; }
+  .label text { font: 600 12px var(--font-mono); }
+  .sweep { fill: rgb(94 234 212 / 0.5); animation: sweep 2.4s cubic-bezier(.6,.1,.2,1) 0.2s forwards; opacity: 0; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes sweep { 0% { opacity: 1; transform: translateX(0); } 95% { opacity: 1; } 100% { opacity: 0; transform: translateX(518px); } }
+
+  figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 18px 16px; font-size: 0.75rem; color: #8b9abb; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 3px; border-radius: 2px; }
+  .schem { opacity: 0.7; }
+</style>

@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { documents, docHref, type DocType } from '../data/documents';
+import { productBySlug } from '../data/products';
+
+const types: DocType[] = ['Manual', 'Protocol', 'Product flyer', 'Data analysis', 'Reference', 'Publications'];
+const counts = Object.fromEntries(types.map((t) => [t, documents.filter((d) => d.type === t).length]));
+const pubs = documents.filter((d) => d.type === 'Publications');
+const others = documents.filter((d) => d.type !== 'Publications');
+---
+<Base title="Resources — Manuals, Flyers & Publications" description="Download TrimGen product manuals, protocols, product flyers, data-analysis guides and publication lists.">
+  <PageHero
+    compact
+    eyebrow="Resources"
+    title="Manuals, flyers and publications."
+    lead={`${documents.length} documents for TrimGen products, in one searchable library.`}
+    crumbs={[{ label: 'Resources' }]}
+  />
+
+  <section class="section section--tight" id="publications">
+    <div class="container">
+      <div class="grid grid-2">
+        {pubs.map((d) => (
+          <a class="pub card" href={docHref(d)} target="_blank" rel="noopener">
+            <span class="pub-icon"><Icon name="quote" size={22} /></span>
+            <span>
+              <span class="kicker">Publication list · PDF</span>
+              <strong>{d.title}</strong>
+              <span class="muted small">Publications that used {d.id === 'pub-sta' ? 'STA™ / Mutector™ reagents' : 'WaxFree™ extraction'}.</span>
+            </span>
+            <Icon name="download" size={20} class="dl" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="lib-head">
+        <div class="chips" role="group" aria-label="Document type">
+          <button type="button" class="chip active" data-type="all">All <span>{others.length}</span></button>
+          {types.filter((t) => t !== 'Publications' && counts[t]).map((t) => (
+            <button type="button" class="chip" data-type={t}>{t}s <span>{counts[t]}</span></button>
+          ))}
+        </div>
+        <label class="search">
+          <Icon name="search" size={16} />
+          <span class="visually-hidden">Search documents</span>
+          <input type="search" placeholder="Search documents or products" data-doc-q />
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data docs">
+          <thead><tr><th>Document</th><th>Type</th><th>Products</th><th><span class="visually-hidden">Download</span></th></tr></thead>
+          <tbody>
+            {others.map((d) => {
+              const href = docHref(d);
+              const prods = d.products.map((s) => productBySlug[s]).filter(Boolean);
+              return (
+                <tr data-doc data-type={d.type} data-text={`${d.title} ${prods.map((p) => p.name + ' ' + p.short).join(' ')}`.toLowerCase()}>
+                  <td><span class="doc-name"><Icon name="file" size={16} />{d.title}</span></td>
+                  <td><span class="tag">{d.type}</span></td>
+                  <td><span class="prods">{prods.map((p) => <a href={`/products/${p.slug}`}>{p.short}</a>)}</span></td>
+                  <td class="dl-cell">
+                    {href ? (
+                      <a class="btn btn-ghost btn-sm" href={href} target="_blank" rel="noopener"><Icon name="download" /> PDF</a>
+                    ) : (
+                      <a class="req" href={`/contact?subject=${encodeURIComponent('Document request: ' + d.title)}`}>Request a copy</a>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p class="none" hidden data-none>No documents match your search.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-doc]')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip[data-type]')];
+  const q = document.querySelector<HTMLInputElement>('[data-doc-q]')!;
+  const none = document.querySelector<HTMLElement>('[data-none]')!;
+  let type = 'all';
+  function apply() {
+    const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    rows.forEach((r) => {
+      const ok = (type === 'all' || r.dataset.type === type) && terms.every((t) => r.dataset.text!.includes(t));
+      r.hidden = !ok;
+      if (ok) n++;
+    });
+    chips.forEach((c) => c.classList.toggle('active', c.dataset.type === type));
+    none.hidden = n > 0;
+  }
+  chips.forEach((c) => c.addEventListener('click', () => { type = c.dataset.type!; apply(); }));
+  q.addEventListener('input', apply);
+</script>
+
+<style>
+  .pub { display: flex !important; gap: 18px; align-items: center; padding: 26px; }
+  .pub > span:nth-child(2) { display: grid; gap: 4px; flex: 1; }
+  .pub-icon { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--brand-50); color: var(--brand); }
+  .kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .pub strong { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink); }
+  .pub :global(.dl) { color: var(--faint); flex: none; }
+  .pub:hover :global(.dl) { color: var(--brand); }
+
+  .lib-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font: 500 0.88rem var(--font-sans); color: var(--ink-2); cursor: pointer; }
+  .chip span { font: 600 0.72rem var(--font-mono); color: var(--faint); }
+  .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 14px; color: var(--muted); min-width: 280px; }
+  .search input { border: 0; outline: 0; font: inherit; font-size: 0.92rem; padding: 9px 0; flex: 1; background: none; }
+  .doc-name { display: inline-flex; gap: 10px; align-items: flex-start; font-weight: 600; color: var(--ink); }
+  .doc-name :global(svg) { color: var(--dye-red); flex: none; margin-top: 3px; }
+  .prods { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 600 0.8rem var(--font-mono); }
+  .dl-cell { text-align: right; white-space: nowrap; }
+  .req { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .req:hover { color: var(--brand); }
+  .none { text-align: center; color: var(--muted); padding: 24px; }
+</style>

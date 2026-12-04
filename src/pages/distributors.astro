@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { regions, countryCount } from '../data/distributors';
+import { company } from '../data/site';
+
+const colors = ['var(--brand)', 'var(--accent)', '#7c3aed', 'var(--dye-yellow)'];
+---
+<Base title="Distributors" description={`TrimGen products are available in ${countryCount} countries through authorized distributors.`}>
+  <PageHero
+    compact
+    eyebrow="Distributors"
+    title={`Available in ${countryCount} countries.`}
+    lead="TrimGen products are available worldwide through our authorized distributors. Contact us to find the distributor for your country."
+    crumbs={[{ label: 'Company', href: '/company' }, { label: 'Distributors' }]}
+  >
+    <div class="btn-row"><a class="btn btn-light" href="/contact?subject=Find%20a%20distributor">Find my distributor <Icon name="arrow" /></a></div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="share reveal" aria-hidden="true">
+        {regions.map((r, i) => (
+          <div class="seg" style={`--w:${r.countries.length};--c:${colors[i]}`}>
+            <span>{r.name}</span><strong>{r.countries.length}</strong>
+          </div>
+        ))}
+      </div>
+
+      <div class="grid grid-2 regions">
+        {regions.map((r, i) => (
+          <div class="card region reveal" style={`--c:${colors[i]};transition-delay:${i * 80}ms`}>
+            <div class="region-head">
+              <span class="region-icon"><Icon name="globe" /></span>
+              <h2>{r.name}</h2>
+              <span class="count">{r.countries.length} {r.countries.length === 1 ? 'country' : 'countries'}</span>
+            </div>
+            <ul>{r.countries.map((c) => <li>{c}{c === 'United States' && <span class="hq">HQ</span>}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft section--tight">
+    <div class="container">
+      <div class="card partner">
+        <div>
+          <h2>Interested in distributing TrimGen products?</h2>
+          <p class="muted">We work with partners who serve molecular diagnostics and research laboratories. Tell us about your company and territory.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/contact?subject=Distribution%20partnership">Become a distributor <Icon name="arrow" /></a>
+          <a class="btn btn-ghost" href={company.phoneHref}><Icon name="phone" size={16} /> {company.phone}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .share { display: flex; gap: 4px; margin-bottom: 40px; border-radius: 14px; overflow: hidden; }
+  .seg { flex: var(--w); background: var(--c); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; font-size: 0.85rem; transform-origin: left; transform: scaleX(0.2); opacity: 0; transition: transform 0.9s cubic-bezier(.3,.1,.2,1), opacity 0.6s; }
+  .share.is-visible .seg { transform: none; opacity: 1; }
+  .seg span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seg strong { font: 800 1.1rem var(--font-display); }
+  .region { border-top: 3px solid var(--c); }
+  .region-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .region-head h2 { font-size: 1.3rem; margin: 0; }
+  .region-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
+  .count { margin-left: auto; font: 600 0.8rem var(--font-mono); color: var(--muted); }
+  .region ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .region li { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--line); font-size: 0.9rem; color: var(--ink); }
+  .hq { font: 700 0.65rem var(--font-sans); color: #fff; background: var(--brand); padding: 2px 6px; border-radius: 4px; }
+  .partner { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding: 36px; }
+  .partner h2 { font-size: 1.5rem; }
+  .partner p { margin: 0; }
+  @media (max-width: 640px) { .seg span { display: none; } }
+</style>

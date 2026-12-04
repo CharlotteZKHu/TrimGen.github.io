@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro';
+import { legacyFile } from '../data/site';
+import type { Figure } from '../data/products';
+
+interface Props { figures: Figure[] }
+const { figures } = Astro.props;
+---
+<div class="gallery" data-gallery>
+  {figures.map((f) => (
+    <figure class="fig reveal">
+      <button type="button" class="zoom" data-src={legacyFile(f.file)} data-caption={f.caption} aria-label={`Enlarge: ${f.caption}`}>
+        <img src={legacyFile(f.file)} alt={f.caption} loading="lazy" decoding="async" />
+        <span class="zoom-icon"><Icon name="zoom" size={18} /></span>
+      </button>
+      <figcaption>{f.caption}</figcaption>
+    </figure>
+  ))}
+  <dialog class="lightbox" data-lightbox>
+    <form method="dialog"><button class="close" aria-label="Close"><Icon name="close" size={22} /></button></form>
+    <img alt="" data-lb-img />
+    <p data-lb-cap></p>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((g) => {
+    const dlg = g.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dlg.querySelector<HTMLElement>('[data-lb-cap]')!;
+    g.querySelectorAll<HTMLButtonElement>('.zoom').forEach((b) =>
+      b.addEventListener('click', () => {
+        img.src = b.dataset.src!;
+        img.alt = b.dataset.caption!;
+        cap.textContent = b.dataset.caption!;
+        dlg.showModal();
+      }),
+    );
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  });
+</script>
+
+<style>
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .fig { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; }
+  .zoom { position: relative; display: block; padding: 0; border: 0; background: #fff; cursor: zoom-in; border-radius: 8px; overflow: hidden; }
+  .zoom img { width: 100%; height: 210px; object-fit: contain; transition: transform 0.4s; }
+  .zoom:hover img { transform: scale(1.03); }
+  .zoom-icon {
+    position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center;
+    background: rgb(11 21 48 / 0.75); color: #fff; opacity: 0; transition: opacity 0.2s;
+  }
+  .zoom:hover .zoom-icon, .zoom:focus-visible .zoom-icon { opacity: 1; }
+  figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+  .lightbox { border: 0; border-radius: var(--radius-lg); padding: 24px; max-width: min(1100px, 94vw); width: auto; box-shadow: var(--shadow-lg); }
+  .lightbox::backdrop { background: rgb(6 13 34 / 0.8); backdrop-filter: blur(4px); }
+  .lightbox img { max-height: 76vh; width: auto; margin: 0 auto; }
+  .lightbox p { margin: 16px 0 0; color: var(--muted); text-align: center; }
+  .close { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--bg-soft); cursor: pointer; display: grid; place-items: center; color: var(--ink); }
+</style>

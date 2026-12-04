@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { company } from '../data/site';
+// Text carried over unchanged from the previous site's privacy policy (effective November 2014).
+---
+<Base title="Privacy Policy" description="How TrimGen collects, uses and protects personally identifiable information on its website.">
+  <PageHero compact eyebrow="Legal" title="Privacy policy" lead="Effective from November 2014." crumbs={[{ label: 'Privacy' }]} />
+
+  <section class="section">
+    <div class="container">
+      <article class="prose policy">
+        <p>This privacy policy has been compiled to better serve those who are concerned with how their ‘Personally identifiable information’ (PII) is being used online. PII, as used in US privacy law and information security, is information that can be used on its own or with other information to identify, contact, or locate a single person, or to identify an individual in context. Please read our privacy policy carefully to get a clear understanding of how we collect, use, protect or otherwise handle your Personally Identifiable Information in accordance with our website.</p>
+
+        <h2>What information do we collect?</h2>
+        <p>To better and properly serve your needs, we may request your name, email address, mailing address, phone/fax number or other details to help you with your experience.</p>
+
+        <h2>When do we collect information?</h2>
+        <p>We collect information when you register on our site, place an order, subscribe to a newsletter, fill out a form or enter information on our site.</p>
+
+        <h2>How do we use your information?</h2>
+        <p>Information collected may be used in the following ways:</p>
+        <ul>
+          <li>To improve/enhance our website to better serve you and keep it user-friendly</li>
+          <li>To quickly process, confirm, and fulfill your orders</li>
+          <li>To better serve your customer service requests, inquiries and questions</li>
+          <li>To quickly process tracking information regarding shipping your order, delivery and transactions</li>
+          <li>To send periodic emails regarding new products and services</li>
+          <li>For internal record keeping</li>
+        </ul>
+
+        <h2>How do we protect visitor information?</h2>
+        <p>We do not use vulnerability scanning and/or scanning to PCI standards. We use an SSL certificate.</p>
+        <p>We implement security measures when a user enters, submits, or accesses his/her information.</p>
+        <p>We use ‘cookies’ to:</p>
+        <ul>
+          <li>Understand and save user’s preferences for future visits</li>
+          <li>Compile aggregate data about site traffic and site interactions in order to offer better site experiences and tools in the future</li>
+        </ul>
+        <p>(Cookies are small pieces of information that are transferred from websites visited to your computer’s hard drive to ‘remember’ you when you return again.)</p>
+
+        <h2>Third party disclosure</h2>
+        <p>We may transfer your non-identifiable information to third parties. We may also transfer your identifiable information, but only to trusted third parties.</p>
+
+        <h2>Third party links</h2>
+        <p>Occasionally, at our discretion, we may include or offer third party products or services on our website. These third party sites have separate and independent privacy policies. We, therefore, have no responsibility or liability for the contents and activities of these linked sites. Nonetheless, we seek to protect the integrity of our site and welcome any feedback about these sites.</p>
+
+        <h2>California Online Privacy Protection Act</h2>
+        <p>According to CalOPPA, we agree to the following:</p>
+        <ul>
+          <li>Users can visit our site anonymously.</li>
+          <li>Our Privacy Policy link includes the word ‘Privacy’ and can be easily found on the bottom of site pages.</li>
+        </ul>
+        <p>Users will be notified of any privacy policy changes:</p>
+        <ul>
+          <li>On our Privacy Policy Page</li>
+          <li>By emailing us</li>
+          <li>By calling us</li>
+          <li>By logging in to their accounts</li>
+        </ul>
+
+        <h3>How does our site handle ‘do not track’ signals?</h3>
+        <p>We honor them and do not track, plant cookies, or use advertising when a Do Not Track (DNT) browser mechanism is in place.</p>
+
+        <h3>Does our site allow third party behavioral tracking?</h3>
+        <p>We do not allow third party behavioral tracking.</p>
+
+        <h2>COPPA (Children Online Privacy Protection Act)</h2>
+        <p>We do not specifically market to children under 13.</p>
+
+        <h2>Fair Information Practices</h2>
+        <p>In order to be in line with Fair Information Practices, we will take the following responsive action should a data breach occur. Within 7 business days, we will:</p>
+        <ul>
+          <li>Notify the users via email</li>
+          <li>Notify the users via in site notification</li>
+        </ul>
+        <p>We agree to the individual redress principle, which requires that individuals have a right to pursue legally enforceable rights against data collectors and processors who fail to adhere to the law. This principle requires not only that individuals have enforceable rights against data users, but also that individuals have recourse to courts or a government agency to investigate and/or prosecute non-compliance by data processors.</p>
+
+        <h2>CAN-SPAM Act</h2>
+        <p>We collect your email address:</p>
+        <ul>
+          <li>To send information, respond to inquiries, and/or other requests or questions</li>
+          <li>To process orders and send information and updates pertaining to orders</li>
+          <li>To send additional information related to your product and/or service</li>
+          <li>To market to our mailing list or continue to send emails to your clients after the original transaction has occurred</li>
+        </ul>
+        <p>To be in accordance with CAN-SPAM we agree to the following:</p>
+        <ul>
+          <li>We will NOT use false, misleading subjects or email addresses</li>
+          <li>We will identify the message as an advertisement in some reasonable way</li>
+          <li>We will include the physical address of our business or site headquarters</li>
+          <li>We will monitor third party email marketing services for compliance, if one is used</li>
+          <li>We will honor opt-out/unsubscribe requests quickly</li>
+          <li>We will give an ‘opt-out’ or ‘unsubscribe’ option</li>
+        </ul>
+        <p>If at any time you would like to unsubscribe from receiving future emails, you can email us at <a href={`mailto:${company.privacyEmail}`}>{company.privacyEmail}</a> and we will promptly remove you from ALL correspondence.</p>
+
+        <h2>Contact information</h2>
+        <p>{company.legalName}<br />{company.address.street}<br />{company.address.city}, {company.address.region} {company.address.postal}<br />{company.address.country}<br /><a href={`mailto:${company.privacyEmail}`}>{company.privacyEmail}</a><br />{company.tollFree}</p>
+
+        <p class="muted">TrimGen Corporation may change this policy from time to time by updating this page. Should changes be significant, we will provide a prominent notice of the Privacy change. You should check this page from time to time to ensure that you are up to date with any changes. This policy is effective from November 2014.</p>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .policy h2 { font-size: 1.35rem; padding-top: 1.2em; border-top: 1px solid var(--line); }
+  .policy h3 { font-size: 1.05rem; }
+</style>

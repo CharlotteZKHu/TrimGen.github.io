@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import MiniViz from '../../components/viz/MiniViz.astro';
+
+const techs = [
+  { kind: 'sta' as const, name: 'STA™', full: 'Shifted Termination Assay', href: '/technology/sta', text: 'Patented multi-base primer extension with enzymatic signal enrichment, read by capillary electrophoresis.' },
+  { kind: 'eq' as const, name: 'eQ-PCR™', full: 'Enhanced real-time PCR', href: '/technology/eq-pcr', text: 'Signal-enhancing chemistry for conventional real-time PCR: earlier Ct and lower copy-number detection.' },
+  { kind: 'waxfree' as const, name: 'WaxFree™', full: 'FFPE nucleic-acid extraction', href: '/technology/waxfree', text: 'Non-binding, non-elution extraction that recovers the short DNA and RNA in FFPE and FNA samples.' },
+];
+
+const rows: [string, string, string, string][] = [
+  ['Used for', 'Mutation detection, genotyping', 'Pathogen detection, single mutations, genotyping', 'DNA / RNA extraction'],
+  ['Instrument', 'ABI 3100 / 3130 / 3500 / 3700 capillary sequencer', 'Any real-time PCR instrument', '—'],
+  ['Time', '≈3 hours', '1–1.5 hours', '≈1 hour'],
+  ['Sensitivity', '1–2% mutant allele', '2 copies / reaction; 1% mutant allele', '5–10× higher yield'],
+  ['Sample', '10–100 ng DNA (20–160 ng for some kits)', '10–100 ng DNA', 'FFPE section, FNA slide, fresh/frozen tissue'],
+  ['Format', 'Multiplex: several mutations per tube', 'Closed-tube, walk-away', 'Two steps, no bind-wash-elute'],
+];
+---
+<Base title="Technology" description="TrimGen’s proprietary technologies: STA™ mutation detection, eQ-PCR™ enhanced real-time PCR and WaxFree™ FFPE extraction.">
+  <PageHero
+    compact
+    eyebrow="Technology"
+    title="Proprietary chemistry, standard instruments."
+    lead="Three proprietary technologies for sensitive, accurate molecular testing on the capillary sequencers and real-time PCR instruments labs already use."
+    crumbs={[{ label: 'Technology' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        {techs.map((t, i) => (
+          <a class="card tcard reveal" href={t.href} style={`transition-delay:${i * 80}ms`}>
+            <div class="tviz"><MiniViz kind={t.kind} /></div>
+            <p class="eyebrow">{t.full}</p>
+            <h2>{t.name}</h2>
+            <p class="muted">{t.text}</p>
+            <span class="link-arrow">Learn more <Icon name="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">Side by side</p><h2>Which technology fits your workflow?</h2></div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th></th><th>STA™</th><th>eQ-PCR™</th><th>WaxFree™</th></tr></thead>
+          <tbody>
+            {rows.map(([k, a, b, c]) => (
+              <tr><th scope="row" class="rk">{k}</th><td>{a}</td><td>{b}</td><td>{c}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tcard { display: flex !important; flex-direction: column; }
+  .tcard h2 { font-size: 2rem; margin-bottom: 10px; }
+  .tcard .muted { flex: 1; }
+  .tviz { color: var(--ink); background: var(--bg-soft); border-radius: 14px; padding: 18px 16px 10px; margin-bottom: 22px; }
+  .rk { text-transform: none !important; letter-spacing: 0 !important; font-size: 0.88rem !important; color: var(--ink) !important; background: var(--bg-soft); width: 150px; }
+</style>

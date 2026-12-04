@@ -1,0 +1,43 @@
+---
+import { tracePath, sigmoidPath } from '../../scripts/trace';
+
+/** Small decorative visuals for the technology cards. Schematic only. */
+interface Props { kind: 'sta' | 'eq' | 'waxfree' }
+const { kind } = Astro.props;
+const W = 280, H = 96;
+---
+<svg class="mini" viewBox={`0 0 ${W} ${H + 4}`} aria-hidden="true">
+  <line x1="0" x2={W} y1={H} y2={H} stroke="currentColor" stroke-opacity="0.18" />
+  {kind === 'sta' && (
+    <>
+      <path d={tracePath([{ x: 0.22, h: 0.45, w: 0.022 }], W, H)} stroke="#fb7185" />
+      <path d={tracePath([{ x: 0.45, h: 0.32, w: 0.022 }], W, H)} stroke="#60a5fa" />
+      <path d={tracePath([{ x: 0.58, h: 0.38, w: 0.022 }], W, H)} stroke="#4ade80" />
+      <path d={tracePath([{ x: 0.8, h: 0.92, w: 0.022 }], W, H)} stroke="currentColor" />
+    </>
+  )}
+  {kind === 'eq' && (
+    <>
+      <line x1="0" x2={W} y1={H * 0.86} y2={H * 0.86} stroke="#f59e0b" stroke-dasharray="4 4" />
+      <path d={sigmoidPath(W, H, 31, { plateau: 0.6 })} stroke="#94a3b8" />
+      <path d={sigmoidPath(W, H, 21, { plateau: 0.92 })} stroke="#5eead4" />
+    </>
+  )}
+  {kind === 'waxfree' && (
+    <>
+      {[
+        [0.18, 0.18, '#94a3b8'], [0.34, 0.26, '#94a3b8'],
+        [0.58, 0.72, '#5eead4'], [0.74, 0.92, '#5eead4'],
+      ].map(([x, h, c]) => (
+        <rect x={(x as number) * W - 16} y={H - (h as number) * H} width="32" height={(h as number) * H} rx="6" fill={c as string} fill-opacity="0.9" stroke="none" />
+      ))}
+      <text x={0.26 * W} y={H - 0.3 * H - 6} text-anchor="middle" fill="currentColor" fill-opacity="0.6" stroke="none" font-size="10">column</text>
+      <text x={0.66 * W} y={H - 0.95 * H + 2} text-anchor="middle" fill="currentColor" fill-opacity="0.8" stroke="none" font-size="10">WaxFree™</text>
+    </>
+  )}
+</svg>
+
+<style>
+  .mini { width: 100%; height: auto; fill: none; stroke-width: 2.2; stroke-linecap: round; overflow: visible; }
+  .mini text { font-family: var(--font-sans); font-weight: 600; }
+</style>

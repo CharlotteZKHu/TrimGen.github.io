@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import StatBand from '../../components/StatBand.astro';
+import AmpCurves from '../../components/viz/AmpCurves.astro';
+import Workflow from '../../components/viz/Workflow.astro';
+import { productBySlug } from '../../data/products';
+
+const groups = [
+  {
+    title: 'Pathogen detection',
+    icon: 'virus',
+    href: '/products/pathogen-detection',
+    items: productBySlug['pathogen-detection'].order.map((o) => o.name),
+  },
+  {
+    title: 'Mutation detection',
+    icon: 'target',
+    items: ['MYD88 L265P detection kit (EP14)', 'BRAF V600E detection kit (EP12)'],
+    links: ['/products/myd88', '/products/braf'],
+  },
+  {
+    title: 'Genotyping (LightCycler®)',
+    icon: 'pill',
+    items: ['eQ-PCR™ LC Warfarin genotyping kit — FDA 510(k) cleared', 'eQ-PCR™ LC CYP2C9 *2 / *3 genotyping kit'],
+    href: '/products/warfarin',
+  },
+];
+---
+<Base title="eQ-PCR™ — Enhanced Real-time PCR" description="eQ-PCR™ enhances the fluorescent signal of real-time PCR: results about 10 cycles earlier, detection of as few as two copies, closed-tube and walk-away.">
+  <PageHero
+    eyebrow="Technology · Enhanced real-time PCR"
+    title="eQ-PCR™: a stronger signal, sooner."
+    lead="Specially designed chemistry boosts the fluorescent signal of conventional real-time PCR. Results come <strong>about 10 cycles earlier</strong>, and as few as <strong>two copies</strong> of target per reaction are detected, on any real-time PCR instrument."
+    crumbs={[{ label: 'Technology', href: '/technology' }, { label: 'eQ-PCR™' }]}
+    split
+  >
+    <div class="btn-row">
+      <a class="btn btn-light" href="/products/pathogen-detection">Pathogen kits <Icon name="arrow" /></a>
+      <a class="btn btn-outline-light" href="/products/myd88">Mutation kits</a>
+    </div>
+    <div slot="visual" class="viz-card"><AmpCurves dark /></div>
+  </PageHero>
+
+  <div class="container stats-wrap">
+    <StatBand stats={[
+      { value: '≈10', label: 'cycles earlier than conventional real-time PCR' },
+      { value: '2', label: 'copies of target per reaction detected' },
+      { value: '1–1.5 h', label: 'sample to result' },
+      { value: '1%', label: 'mutant allele (mutation kits)' },
+    ]} />
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        <div class="card reveal">
+          <span class="icon-badge teal"><Icon name="timer" /></span>
+          <h3>Rapid detection</h3>
+          <p class="muted">Stronger signals cross the detection threshold about 10 cycles earlier than conventional real-time PCR, speeding up results.</p>
+        </div>
+        <div class="card reveal" style="transition-delay:80ms">
+          <span class="icon-badge teal"><Icon name="zoom" /></span>
+          <h3>High sensitivity</h3>
+          <p class="muted">Enhanced fluorescence detects as few as two copies of target per reaction, and 1% mutant allele in mutation assays.</p>
+        </div>
+        <div class="card reveal" style="transition-delay:160ms">
+          <span class="icon-badge teal"><Icon name="shield" /></span>
+          <h3>Closed tube, walk away</h3>
+          <p class="muted">eQ-PCR™ assays are closed-tube, walk-away assays that eliminate contamination. Simple, user-friendly procedures.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="split">
+        <div>
+          <p class="eyebrow">Detection limit</p>
+          <h2>From 2,000 copies down to 10 — and below.</h2>
+          <p class="lead">In TrimGen’s E. coli O157 detection examples, eQ-PCR™ produced a clear amplification signal at both 2,000 copies and 10 copies of target. The chemistry supports detection down to two copies per reaction.</p>
+        </div>
+        <div class="copies reveal">
+          {[
+            ['2,000', 1],
+            ['10', 0.56],
+            ['2', 0.32],
+          ].map(([n, w]) => (
+            <div class="copy-row">
+              <span class="cn">{n}<small> copies</small></span>
+              <div class="ctrack"><div class="cbar" style={`--w:${Number(w) * 100}%`}></div></div>
+              <Icon name="check" size={18} />
+            </div>
+          ))}
+          <p class="schematic-note">Bars are illustrative; 2,000- and 10-copy detections are from TrimGen’s E. coli O157 examples, 2 copies is the stated per-reaction limit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">Workflow</p><h2>Three steps on any real-time PCR instrument.</h2></div>
+      <Workflow type="eq-pcr" />
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">eQ-PCR™ assays</p><h2>Available kits</h2></div>
+      <div class="grid grid-3">
+        {groups.map((g) => (
+          <div class="card">
+            <span class="icon-badge teal"><Icon name={g.icon} /></span>
+            <h3>{g.title}</h3>
+            <ul class="kit-list">
+              {g.items.map((it, i) => <li>{g.links ? <a href={g.links[i]}>{it}</a> : it}</li>)}
+            </ul>
+            {g.href && <a class="link-arrow" href={g.href}>View details <Icon name="arrow" /></a>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .viz-card { background: rgb(255 255 255 / 0.04); border: 1px solid rgb(148 163 200 / 0.18); border-radius: var(--radius-lg); padding: 28px 24px 18px; }
+  .stats-wrap { position: relative; margin-top: -44px; z-index: 2; }
+  .stats-wrap :global(.stats) { box-shadow: var(--shadow-lg); }
+  .copies { display: grid; gap: 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow); }
+  .copy-row { display: grid; grid-template-columns: 120px 1fr 20px; gap: 14px; align-items: center; color: var(--accent); }
+  .cn { font: 800 1.4rem var(--font-display); color: var(--ink); }
+  .cn small { font: 500 0.75rem var(--font-sans); color: var(--muted); }
+  .ctrack { height: 12px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; }
+  .cbar { height: 100%; width: var(--w); border-radius: 999px; background: linear-gradient(90deg, #99e3da, var(--accent)); transform-origin: left; transform: scaleX(0); transition: transform 1s cubic-bezier(.3,.1,.2,1) 0.2s; }
+  .copies.is-visible .cbar { transform: scaleX(1); }
+  .kit-list { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 8px; font-size: 0.92rem; }
+  .kit-list li { padding-left: 16px; position: relative; }
+  .kit-list li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+</style>

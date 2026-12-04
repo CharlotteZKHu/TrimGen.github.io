@@ -1,0 +1,162 @@
+---
+/**
+ * Interactive illustration: how a low-level mutation looks to Sanger
+ * sequencing vs. STA™. Uses the limits stated in TrimGen's own material:
+ * Sanger rarely reads mutations below ~15%; STA™ enriches the mutation signal
+ * ~20× and detects 1–2%.
+ */
+const W = 440, H = 170;
+---
+<div class="explorer" data-explorer>
+  <div class="controls">
+    <div class="readout">
+      <span class="label">Mutant allele fraction</span>
+      <output class="value" data-value>5%</output>
+    </div>
+    <input type="range" min="0" max="100" step="0.5" value="50" aria-label="Mutant allele fraction" data-slider />
+    <div class="scale"><span>0.5%</span><span>5%</span><span>50%</span></div>
+    <div class="presets" role="group" aria-label="Presets">
+      {[1, 2, 5, 10, 25].map((p) => <button type="button" data-preset={p}>{p}%</button>)}
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="method">Sanger sequencing</span>
+          <span class="sub">Mutant and wild-type bases overlap at one position</span>
+        </div>
+        <span class="status" data-status="sanger"></span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H + 8}`} role="img" aria-label="Sanger chromatogram">
+        <line x1="0" x2={W} y1={H} y2={H} class="axis" />
+        <line x1="0" x2={W} y1="0" y2="0" class="threshold" data-threshold="sanger" />
+        <text x={W - 4} y="0" class="thr-label" text-anchor="end" data-threshold-label="sanger">≈15% reading limit</text>
+        <path class="trace" style="stroke: var(--dye-black)" data-path="sanger-ctx" />
+        <path class="trace thick" style="stroke: var(--dye-black)" data-path="sanger-wt" />
+        <path class="trace thick" style="stroke: var(--dye-red)" data-path="sanger-mut" />
+      </svg>
+    </div>
+
+    <div class="panel is-sta">
+      <div class="panel-head">
+        <div>
+          <span class="method">STA™</span>
+          <span class="sub">Mutant signal enriched ~20× and separated by size and colour</span>
+        </div>
+        <span class="status" data-status="sta"></span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H + 8}`} role="img" aria-label="STA electropherogram">
+        <line x1="0" x2={W} y1={H} y2={H} class="axis" />
+        <path class="trace thick" style="stroke: var(--dye-red)" data-path="sta-mut" />
+        <path class="trace thick" style="stroke: var(--dye-black)" data-path="sta-wt" />
+        <text class="peak-label" fill="var(--dye-red)" data-label="sta-mut">Mutant</text>
+        <text class="peak-label" fill="var(--dye-black)" data-label="sta-wt">Wild type</text>
+      </svg>
+    </div>
+  </div>
+  <p class="schematic-note">Illustration, not instrument data. Limits follow TrimGen’s published performance: Sanger sequencing struggles below ~15% mutant allele; STA™ detects 1–2%.</p>
+</div>
+
+<script>
+  import { tracePath } from '../../scripts/trace';
+
+  const W = 440, H = 170;
+  document.querySelectorAll<HTMLElement>('[data-explorer]').forEach((root) => {
+    const slider = root.querySelector<HTMLInputElement>('[data-slider]')!;
+    const out = root.querySelector<HTMLOutputElement>('[data-value]')!;
+    const $ = (sel: string) => root.querySelector<SVGElement>(sel)!;
+    const fromSlider = (v: number) => 0.005 * Math.pow(100, v / 100);
+    const toSlider = (f: number) => (Math.log(f / 0.005) / Math.log(100)) * 100;
+    const fmt = (f: number) => (f < 0.1 ? (Math.round(f * 1000) / 10).toString() : Math.round(f * 100).toString()) + '%';
+
+    function render(f: number) {
+      out.textContent = fmt(f);
+      slider.setAttribute('aria-valuetext', fmt(f));
+
+      // Sanger: neighbouring bases + overlapping WT/mutant peaks at centre.
+      const ctx = [0.1, 0.22, 0.34, 0.66, 0.78, 0.9].map((x, i) => ({ x, h: [0.62, 0.7, 0.58, 0.66, 0.6, 0.68][i], w: 0.022 }));
+      $('[data-path="sanger-ctx"]').setAttribute('d', tracePath(ctx, W, H, { samples: 260 }));
+      $('[data-path="sanger-wt"]').setAttribute('d', tracePath([{ x: 0.5, h: 0.66 * (1 - f), w: 0.022 }], W, H, { samples: 260 }));
+      const mutH = 0.66 * f;
+      $('[data-path="sanger-mut"]').setAttribute('d', tracePath([{ x: 0.505, h: mutH, w: 0.022 }], W, H, { samples: 260 }));
+      const thrY = H - 0.66 * 0.15 * (H - 4);
+      $('[data-threshold="sanger"]').setAttribute('y1', String(thrY));
+      $('[data-threshold="sanger"]').setAttribute('y2', String(thrY));
+      $('[data-threshold-label="sanger"]').setAttribute('y', String(thrY - 6));
+
+      // STA: separate WT and mutant peaks, mutant enriched ~20x, normalised.
+      const mutRaw = 20 * f, wtRaw = 1 - f;
+      const scale = 0.88 / Math.max(mutRaw, wtRaw);
+      const mH = Math.min(0.88, mutRaw * scale), wH = wtRaw * scale;
+      $('[data-path="sta-mut"]').setAttribute('d', tracePath([{ x: 0.38, h: mH, w: 0.018 }], W, H, { samples: 260 }));
+      $('[data-path="sta-wt"]').setAttribute('d', tracePath([{ x: 0.66, h: wH, w: 0.018 }], W, H, { samples: 260 }));
+      const lm = $('[data-label="sta-mut"]'), lw = $('[data-label="sta-wt"]');
+      lm.setAttribute('x', String(0.38 * W)); lm.setAttribute('y', String(H - mH * (H - 4) - 10));
+      lw.setAttribute('x', String(0.66 * W)); lw.setAttribute('y', String(H - wH * (H - 4) - 10));
+
+      const set = (key: string, ok: boolean, okText: string, badText: string) => {
+        const el = root.querySelector<HTMLElement>(`[data-status="${key}"]`)!;
+        el.textContent = ok ? okText : badText;
+        el.classList.toggle('ok', ok);
+        el.classList.toggle('bad', !ok);
+      };
+      set('sanger', f >= 0.15, 'Readable', 'Likely missed');
+      set('sta', f >= 0.01, 'Detected', 'Below 1%');
+      root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => b.classList.toggle('active', Math.abs(Number(b.dataset.preset) / 100 - f) < 0.0005));
+    }
+
+    slider.addEventListener('input', () => render(fromSlider(Number(slider.value))));
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const f = Number(b.dataset.preset) / 100;
+        slider.value = String(toSlider(f));
+        render(f);
+      }),
+    );
+    const start = 0.05;
+    slider.value = String(toSlider(start));
+    render(start);
+  });
+</script>
+
+<style>
+  .explorer { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(20px, 3vw, 32px); box-shadow: var(--shadow); }
+  .controls { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 28px; align-items: center; margin-bottom: 24px; }
+  .readout { display: grid; grid-row: span 2; }
+  .label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .value { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; color: var(--ink); line-height: 1.1; letter-spacing: -0.03em; min-width: 3.6ch; }
+  input[type='range'] { width: 100%; accent-color: var(--brand); height: 28px; }
+  .scale { grid-column: 2; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--faint); font-family: var(--font-mono); margin-top: -6px; }
+  .presets { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 6px; }
+  .presets button {
+    font: 600 0.82rem var(--font-sans); padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line-strong);
+    background: #fff; color: var(--ink-2); cursor: pointer; transition: all 0.15s;
+  }
+  .presets button:hover { border-color: var(--ink); }
+  .presets button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  @media (max-width: 760px) {
+    .controls { grid-template-columns: 1fr; }
+    .readout, .presets, .scale { grid-column: auto; grid-row: auto; }
+  }
+
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .panels { grid-template-columns: 1fr; } }
+  .panel { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: var(--bg-soft); }
+  .panel.is-sta { background: linear-gradient(180deg, #f3f7ff, #fff); border-color: #cddaf6; }
+  .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .method { display: block; font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+  .sub { display: block; font-size: 0.8rem; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .status { flex: none; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .status.ok { background: #dcfce7; color: #166534; }
+  .status.bad { background: #ffe4e6; color: #9f1239; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .axis { stroke: var(--line-strong); }
+  .trace { fill: none; stroke-width: 1.4; stroke-linejoin: round; opacity: 0.55; }
+  .trace.thick { stroke-width: 2.2; opacity: 1; }
+  .threshold { stroke: var(--dye-yellow); stroke-dasharray: 5 4; stroke-width: 1.4; }
+  .thr-label { font: 600 10.5px var(--font-sans); fill: #b45309; }
+  .peak-label { font: 600 11px var(--font-sans); text-anchor: middle; }
+  .schematic-note { margin: 16px 0 0; }
+</style>

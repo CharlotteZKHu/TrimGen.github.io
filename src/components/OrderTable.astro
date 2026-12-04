@@ -1,0 +1,67 @@
+---
+import Icon from './Icon.astro';
+import { docById, docHref } from '../data/documents';
+import type { OrderItem } from '../data/products';
+
+interface Props { items: OrderItem[]; columns?: [string, string]; productName: string }
+const { items, columns = ['Product', 'Targets'], productName } = Astro.props;
+const hasSize = items.some((i) => i.size);
+const hasDocs = items.some((i) => i.docs?.length);
+const quoteHref = (i: OrderItem) => `/contact?subject=${encodeURIComponent(`Quote request: ${i.cat !== '—' ? i.cat + ' ' : ''}${i.name}`)}`;
+---
+<div class="table-wrap">
+  <table class="data">
+    <thead>
+      <tr>
+        <th>Cat. no.</th>
+        <th>{columns[0]}</th>
+        <th>{columns[1]}</th>
+        {hasSize && <th>Size</th>}
+        {hasDocs && <th>Documents</th>}
+        <th><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {items.map((i) => (
+        <tr>
+          <td class="cat-no">{i.cat}</td>
+          <td class="name">{i.name}</td>
+          <td>{i.targets}</td>
+          {hasSize && <td class="nowrap">{i.size ?? '—'}</td>}
+          {hasDocs && (
+            <td>
+              <div class="docs">
+                {(i.docs ?? []).map((id) => {
+                  const d = docById[id];
+                  if (!d) return null;
+                  const href = docHref(d);
+                  return href ? (
+                    <a href={href} target="_blank" rel="noopener" class="doc"><Icon name="file" size={14} />{d.type}</a>
+                  ) : (
+                    <span class="doc na" title="Not online yet — contact us for a copy"><Icon name="file" size={14} />{d.type} · on request</span>
+                  );
+                })}
+              </div>
+            </td>
+          )}
+          <td class="act"><a href={quoteHref(i)} class="quote" aria-label={`Request a quote for ${i.cat} ${productName}`}>Quote</a></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .name { font-weight: 600; color: var(--ink); min-width: 180px; }
+  .nowrap { white-space: nowrap; }
+  .docs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .doc {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+    padding: 4px 9px; border-radius: 999px; background: var(--brand-50); color: var(--brand);
+  }
+  .doc:hover { background: var(--brand); color: #fff; }
+  .doc.na { background: var(--bg-soft); color: var(--faint); cursor: help; }
+  .act { text-align: right; }
+  .quote { font-size: 0.82rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink); white-space: nowrap; }
+  .quote:hover { border-color: var(--brand); color: var(--brand); }
+</style>

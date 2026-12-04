@@ -1,0 +1,31 @@
+---
+import type { Stat } from '../data/products';
+interface Props { stats: Stat[]; dark?: boolean }
+const { stats, dark = false } = Astro.props;
+---
+<dl class:list={['stats', { dark }]} style={`--n:${stats.length}`}>
+  {stats.map((s, i) => (
+    <div class="reveal" style={`transition-delay:${i * 80}ms`}>
+      <dt>{s.label}</dt>
+      <dd>{s.value}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .stats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+  .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 22px 24px; border-left: 1px solid var(--line); }
+  .stats > div:first-child { border-left: 0; }
+  dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem, 2.6vw, 2.1rem); letter-spacing: -0.03em; color: var(--ink); line-height: 1.1; }
+  dt { font-size: 0.85rem; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+  .dark { background: rgb(255 255 255 / 0.04); border-color: rgb(148 163 200 / 0.18); backdrop-filter: blur(6px); }
+  .dark > div { border-color: rgb(148 163 200 / 0.18); }
+  .dark dd { color: #fff; }
+  .dark dt { color: #a5b3cf; }
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats > div:nth-child(odd) { border-left: 0; }
+    .stats > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .dark > div:nth-child(n + 3) { border-top-color: rgb(148 163 200 / 0.18); }
+  }
+</style>

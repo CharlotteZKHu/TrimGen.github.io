@@ -1,0 +1,147 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import StatBand from '../../components/StatBand.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import YieldChart from '../../components/viz/YieldChart.astro';
+import Workflow from '../../components/viz/Workflow.astro';
+import FigureGallery from '../../components/FigureGallery.astro';
+import { productBySlug } from '../../data/products';
+import { docById, docHref } from '../../data/documents';
+
+const pubs = docHref(docById['pub-waxfree']);
+const column = [
+  { step: 'Bind', loss: 'FFPE DNA is short (≈200 bp) and weakly charged, so much of it never binds to the beads or column.' },
+  { step: 'Wash', loss: 'Weakly bound fragments are washed off with the inhibitors.' },
+  { step: 'Elute', loss: 'Some DNA binds permanently and never elutes.' },
+];
+const waxfree = [
+  { step: 'Deparaffinize', note: 'Non-toxic Q-solution, no xylene' },
+  { step: 'Release & clean', note: 'Resin removes PCR inhibitors; nucleic acids stay in solution' },
+  { step: 'Use directly', note: 'Extract goes straight into PCR, RT-PCR or NGS' },
+];
+---
+<Base title="WaxFree™ FFPE DNA & RNA Extraction" description="WaxFree™ extracts DNA and RNA from FFPE and FNA samples without bind-wash-elute steps: 5–10× higher yield, >99% PCR success, non-toxic deparaffinization.">
+  <PageHero
+    eyebrow="Technology · Nucleic-acid extraction"
+    title="WaxFree™: keep the DNA other kits throw away."
+    lead="A non-binding, non-elution method for FFPE and fine-needle aspiration samples. No bead or column means no loss: <strong>5–10× higher yield</strong> in about an hour, with a non-toxic alternative to xylene."
+    crumbs={[{ label: 'Technology', href: '/technology' }, { label: 'WaxFree™' }]}
+    split
+  >
+    <div class="btn-row">
+      <a class="btn btn-light" href="/products/waxfree-dna">DNA kit <Icon name="arrow" /></a>
+      <a class="btn btn-outline-light" href="/products/waxfree-rna">RNA kit</a>
+    </div>
+    <div slot="visual" class="hero-chart reveal"><YieldChart /></div>
+  </PageHero>
+
+  <div class="container stats-wrap">
+    <StatBand stats={[
+      { value: '5–10×', label: 'higher yield than traditional extraction' },
+      { value: '>99%', label: 'PCR success rate' },
+      { value: '≈1 h', label: 'two-step extraction' },
+      { value: '10+ yrs', label: 'in clinical testing and research' },
+    ]} />
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">The problem with bind-wash-elute</p>
+        <h2>Every step of a column protocol loses fragmented FFPE DNA.</h2>
+        <p class="lead">WaxFree™ removes those steps entirely. A special resin takes out the PCR inhibitors, and the DNA or RNA stays in the extraction solution.</p>
+      </div>
+      <div class="compare">
+        <div class="lane">
+          <p class="lane-title"><span class="dot" style="background:#94a3b8"></span>Bead / column methods</p>
+          <ol>
+            {column.map((c, i) => (
+              <li class="reveal" style={`transition-delay:${i * 100}ms`}>
+                <span class="st">{c.step}</span>
+                <span class="loss"><Icon name="minus" size={14} /> DNA loss {i + 1}</span>
+                <p>{c.loss}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="lane good">
+          <p class="lane-title"><span class="dot" style="background:var(--accent)"></span>WaxFree™ method</p>
+          <ol>
+            {waxfree.map((c, i) => (
+              <li class="reveal" style={`transition-delay:${i * 100}ms`}>
+                <span class="st">{c.step}</span>
+                <span class="keep"><Icon name="check" size={14} /> No loss</span>
+                <p>{c.note}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="split">
+        <div>
+          <p class="eyebrow">Validated in practice</p>
+          <h2>The highest yield of amplifiable DNA in an independent comparison.</h2>
+          <p class="lead">In a side-by-side comparison of 10 extraction methods on archival FFPE autopsy tissue, Okello et al. found that TrimGen’s WaxFree™ method recovered the highest yield of amplifiable DNA.</p>
+          <p class="cite">Okello JB et al. (2010). Anal Biochem 400:110.</p>
+          <ul class="check-list" style="margin-top:24px">
+            <li>One FNA slide gives enough DNA for at least 20 PCR assays</li>
+            <li>Higher yields give longer reads and more reads in NGS</li>
+            <li>Validated for PCR, RT-PCR and NGS downstream</li>
+            <li>Safe for operators and the environment: no xylene</li>
+          </ul>
+          {pubs && <a class="btn btn-ghost" style="margin-top:28px" href={pubs} target="_blank" rel="noopener"><Icon name="file" /> WaxFree™ publication list</a>}
+        </div>
+        <FigureGallery figures={[
+          { file: 'FFPE-PCR.png', caption: 'KRAS PCR, 35 cycles. Lanes 3–6: WaxFree™ DNA. Lanes 7–10: a column-based vendor method with twice the input volume.' },
+          { file: 'Fine needle aspiration.png', caption: 'DNA from a single FNA slide amplifies KRAS amplicons of 250–495 bp.' },
+        ]} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">Workflow</p><h2>Two steps and the extract is ready.</h2></div>
+      <Workflow type="waxfree" />
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">Products</p><h2>Extraction kits</h2></div>
+      <div class="grid grid-3">
+        <ProductCard product={productBySlug['waxfree-dna']} />
+        <ProductCard product={productBySlug['waxfree-rna']} />
+        <ProductCard product={productBySlug['buccal-quick']} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-chart { background: #fff; border-radius: var(--radius-lg); padding: 28px; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6); }
+  .stats-wrap { position: relative; margin-top: -44px; z-index: 2; }
+  .stats-wrap :global(.stats) { box-shadow: var(--shadow-lg); }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 860px) { .compare { grid-template-columns: 1fr; } }
+  .lane { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; background: var(--bg-soft); }
+  .lane.good { background: linear-gradient(180deg, #effbf9, #fff); border-color: #bfe9e3; }
+  .lane-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; color: var(--ink); margin: 0 0 16px; }
+  .lane ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .lane li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 16px 18px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+  .st { font-weight: 700; color: var(--ink); }
+  .lane p { grid-column: 1 / -1; margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .loss, .keep { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .loss { background: #ffe4e6; color: #9f1239; }
+  .keep { background: #dcfce7; color: #166534; }
+  .cite { font-size: 0.85rem; color: var(--faint); font-style: italic; }
+  .section--soft :global(.gallery) { grid-template-columns: 1fr; }
+</style>

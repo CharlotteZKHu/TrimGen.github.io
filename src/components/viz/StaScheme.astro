@@ -1,0 +1,96 @@
+---
+import { tracePath } from '../../scripts/trace';
+
+/**
+ * Schematic of the STA™ principle: the detection primer is extended by
+ * several dye-labelled bases; wild-type and mutant templates give products
+ * that differ in length and colour, then separate by capillary electrophoresis.
+ */
+const tmpl = ['C', 'T', 'G', 'G', 'T', 'G', 'G', 'C', 'G', 'T'];
+const box = 22;
+const mutIdx = 4;
+const rows = [
+  { label: 'Wild-type template', base: 'G', ext: 5, color: 'var(--dye-black)', size: '50 bp' },
+  { label: 'Mutant template', base: 'A', ext: 3, color: 'var(--dye-red)', size: '47 bp' },
+];
+const PW = 200, PH = 120;
+---
+<div class="scheme">
+  <div class="stage">
+    <span class="step">1 · Selective extension</span>
+    <svg viewBox="0 0 330 190" role="img" aria-label="Detection primer extended on wild-type and mutant templates; the products differ in length and dye colour">
+      {rows.map((r, ri) => {
+        const y = 30 + ri * 88;
+        return (
+          <g transform={`translate(0 ${y})`}>
+            <text x="0" y="-10" class="row-label">{r.label}</text>
+            {tmpl.map((b, i) => {
+              const isTarget = i === mutIdx;
+              const letter = isTarget ? (r.base === 'A' ? 'A' : 'G') : b;
+              return (
+                <g transform={`translate(${110 + i * box} 0)`}>
+                  <rect width={box - 3} height={box - 3} rx="4" class:list={['b', { target: isTarget, mut: isTarget && r.base === 'A' }]} />
+                  <text x={(box - 3) / 2} y={(box - 3) / 2 + 4} text-anchor="middle" class="bl">{letter}</text>
+                </g>
+              );
+            })}
+            {/* primer */}
+            <rect x="0" y={box + 4} width="104" height="10" rx="5" class="primer" />
+            <text x="52" y={box + 30} text-anchor="middle" class="tiny">detection primer</text>
+            {/* extension */}
+            {Array.from({ length: r.ext }).map((_, k) => (
+              <rect x={110 + k * box} y={box + 4} width={box - 3} height="10" rx="3" class="ext" style={`--d:${0.3 + k * 0.15 + ri * 0.4}s; fill: ${k === r.ext - 1 ? r.color : '#94a3b8'}`} />
+            ))}
+            <circle cx={110 + (r.ext - 1) * box + (box - 3) / 2} cy={box + 9} r="7.5" fill="none" stroke={r.color} stroke-width="1.5" class="dye" style={`--d:${0.3 + r.ext * 0.15 + ri * 0.4}s`} />
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+
+  <div class="arrow" aria-hidden="true">
+    <span>×20–40 signal<br />enrichment</span>
+    <svg viewBox="0 0 60 20"><path d="M2 10h50m-8-7 8 7-8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </div>
+
+  <div class="stage">
+    <span class="step">2 · Capillary electrophoresis</span>
+    <svg viewBox={`0 0 ${PW} ${PH + 30}`} role="img" aria-label="Electropherogram: mutant product as a red peak at 47 bp, wild type as a black peak at 50 bp">
+      <line x1="0" x2={PW} y1={PH} y2={PH} class="axis" />
+      <path d={tracePath([{ x: 0.36, h: 0.62, w: 0.03 }], PW, PH)} class="pk" style="stroke: var(--dye-red)" />
+      <path d={tracePath([{ x: 0.72, h: 0.9, w: 0.03 }], PW, PH)} class="pk" style="stroke: var(--dye-black)" />
+      <text x={0.36 * PW} y={PH - 0.62 * PH - 8} text-anchor="middle" class="pl" fill="var(--dye-red)">Mutant</text>
+      <text x={0.72 * PW} y={PH - 0.9 * PH - 4} text-anchor="middle" class="pl" fill="var(--dye-black)">WT</text>
+      <text x={0.36 * PW} y={PH + 16} text-anchor="middle" class="tiny">47 bp</text>
+      <text x={0.72 * PW} y={PH + 16} text-anchor="middle" class="tiny">50 bp</text>
+    </svg>
+    <p class="see">“See the peak, see the mutation.”</p>
+  </div>
+</div>
+<p class="schematic-note">Schematic illustration of the principle; base sequence, lengths and sizes are examples.</p>
+
+<style>
+  .scheme { display: grid; grid-template-columns: 1.6fr auto 1fr; gap: 20px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(20px, 3vw, 36px); box-shadow: var(--shadow); }
+  @media (max-width: 860px) { .scheme { grid-template-columns: 1fr; } .arrow svg { transform: rotate(90deg); } }
+  .stage { display: grid; gap: 14px; }
+  .step { font: 700 0.75rem var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .row-label { font: 600 11px var(--font-sans); fill: var(--muted); }
+  .b { fill: var(--bg-soft); stroke: var(--line-strong); }
+  .b.target { fill: #fff7e6; stroke: var(--dye-yellow); stroke-width: 1.5; }
+  .b.mut { fill: #ffe4e6; stroke: var(--dye-red); }
+  .bl { font: 700 11px var(--font-mono); fill: var(--ink); }
+  .primer { fill: var(--brand); }
+  .tiny { font: 500 10px var(--font-sans); fill: var(--faint); }
+  .ext { opacity: 0; animation: pop 0.4s ease var(--d) forwards; }
+  .dye { opacity: 0; animation: pop 0.4s ease var(--d) forwards; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .arrow { display: grid; justify-items: center; gap: 6px; color: var(--accent); text-align: center; }
+  .arrow span { font: 700 0.78rem var(--font-sans); color: #0b7a70; line-height: 1.3; }
+  .arrow svg { width: 60px; }
+  .axis { stroke: var(--line-strong); }
+  .pk { fill: none; stroke-width: 2.4; }
+  .pl { font: 700 11px var(--font-sans); }
+  .see { margin: 0; font-family: var(--font-display); font-weight: 600; color: var(--ink); font-size: 0.95rem; }
+  .schematic-note { margin-top: 10px; }
+</style>

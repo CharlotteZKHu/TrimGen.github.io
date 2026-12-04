@@ -1,0 +1,67 @@
+---
+/**
+ * WaxFree™ vs bead/column extraction, from TrimGen's side-by-side comparison
+ * (one FFPE section, ~1–1.5 cm², 10 µm). Ranges are drawn as min–max bars.
+ */
+const metrics = [
+  { label: 'DNA yield per section', unit: 'µg', max: 3.5, trad: [0.2, 0.6], wf: [1.5, 3.2], fmt: (a: number, b: number) => `${a}–${b} µg` },
+  { label: 'PCR assays per extract', unit: 'assays', max: 320, trad: [20, 30], wf: [200, 300], fmt: (a: number, b: number) => `${a}–${b}` },
+];
+const pct = (v: number, max: number) => `${(v / max) * 100}%`;
+/** Share of the bar that is the min–max range (drawn darker). */
+const span = ([a, b]: number[]) => `${((b - a) / b) * 100}%`;
+---
+<div class="yield">
+  {metrics.map((m) => (
+    <div class="metric">
+      <p class="m-label">{m.label}</p>
+      <div class="row">
+        <span class="who">Bead / column</span>
+        <div class="track">
+          <div class="bar trad" style={`--to:${pct(m.trad[1], m.max)};--span:${span(m.trad)}`}></div>
+        </div>
+        <span class="num">{m.fmt(m.trad[0], m.trad[1])}</span>
+      </div>
+      <div class="row">
+        <span class="who strong">WaxFree™</span>
+        <div class="track">
+          <div class="bar wf" style={`--to:${pct(m.wf[1], m.max)};--span:${span(m.wf)}`}></div>
+        </div>
+        <span class="num strong">{m.fmt(m.wf[0], m.wf[1])}</span>
+      </div>
+    </div>
+  ))}
+  <div class="facts">
+    <div><span>Final volume</span><strong>50 µl</strong><em>vs</em><strong class="hi">120 µl</strong></div>
+    <div><span>Input per PCR</span><strong>1–2 µl</strong><em>vs</em><strong class="hi">0.5–1 µl</strong></div>
+  </div>
+  <p class="schematic-note">Data from TrimGen’s comparison on four FFPE samples, one consecutive section each (≈1–1.5 cm², 10 µm). Bars show the reported range.</p>
+</div>
+
+<style>
+  .yield { display: grid; gap: 28px; }
+  .m-label { font-weight: 600; color: var(--ink); margin: 0 0 12px; }
+  .row { display: grid; grid-template-columns: 110px 1fr 96px; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .who { font-size: 0.85rem; color: var(--muted); }
+  .num { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); text-align: right; }
+  .strong { color: var(--ink); font-weight: 700; }
+  .track { position: relative; height: 14px; border-radius: 999px; background: var(--bg-tint); overflow: hidden; }
+  .bar {
+    position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; width: var(--to);
+    transform-origin: left; transform: scaleX(0); transition: transform 1.2s cubic-bezier(.3,.1,.2,1);
+  }
+  .bar::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: var(--span); border-radius: 999px; }
+  .bar.trad { background: #e2e8f0; }
+  .bar.trad::after { background: #94a3b8; }
+  .bar.wf { background: #b7ebe4; }
+  .bar.wf::after { background: var(--accent); }
+  :global(.is-visible) .bar, .yield:global(.is-visible) .bar { transform: scaleX(1); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .facts div { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+  .facts span { width: 100%; font-size: 0.78rem; color: var(--muted); }
+  .facts strong { font-family: var(--font-display); font-size: 1.1rem; color: var(--faint); }
+  .facts strong.hi { color: var(--accent); }
+  .facts em { font-style: normal; font-size: 0.8rem; color: var(--faint); }
+  .schematic-note { margin: 0; }
+  @media (max-width: 520px) { .row { grid-template-columns: 84px 1fr 80px; } }
+</style>

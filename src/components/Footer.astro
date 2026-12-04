@@ -1,0 +1,102 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { company, RUO_NOTICE } from '../data/site';
+
+const year = new Date().getFullYear();
+const cols = [
+  {
+    title: 'Products',
+    links: [
+      ['Oncology', '/products?area=oncology'],
+      ['Hematology', '/products?area=hematology'],
+      ['Pharmacogenetics', '/products?area=pharmacogenetics'],
+      ['Sample preparation', '/products?area=sample-prep'],
+      ['Pathogen detection', '/products/pathogen-detection'],
+      ['Mutation controls', '/products/truecopy-controls'],
+    ],
+  },
+  {
+    title: 'Technology',
+    links: [
+      ['STA™', '/technology/sta'],
+      ['eQ-PCR™', '/technology/eq-pcr'],
+      ['WaxFree™', '/technology/waxfree'],
+      ['Resources & manuals', '/resources'],
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      ['About us', '/company'],
+      ['Distributors', '/distributors'],
+      ['Contact', '/contact'],
+      ['Privacy', '/privacy'],
+    ],
+  },
+];
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta">
+      <div>
+        <h2>Bring sensitive mutation detection to your lab.</h2>
+        <p>Talk to our scientists about assay setup, custom panels or distributor pricing.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-light" href="/contact">Contact us <Icon name="arrow" /></a>
+        <a class="btn btn-outline-light" href="/resources">Manuals & flyers</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <Logo inverse />
+        <p class="mission">{company.mission}</p>
+        <address>
+          <span><Icon name="pin" size={16} /> {company.address.street}<br />{company.address.city}, {company.address.region} {company.address.postal}</span>
+          <a href={company.phoneHref}><Icon name="phone" size={16} /> {company.phone}</a>
+          <a href={company.tollFreeHref}><Icon name="phone" size={16} /> {company.tollFree} <small>toll-free</small></a>
+          <span><Icon name="clock" size={16} /> {company.hours}</span>
+        </address>
+      </div>
+      {cols.map((c) => (
+        <nav aria-label={c.title}>
+          <p class="col-title">{c.title}</p>
+          <ul>{c.links.map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {company.legalName}. All rights reserved.</span>
+      <span>{RUO_NOTICE}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--navy-900); color: #9aa8c7; padding: 0 0 32px; font-size: 0.92rem; }
+  .footer-cta {
+    position: relative; top: -1px;
+    display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap;
+    padding: 56px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .footer-cta h2 { color: #fff; font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin-bottom: 8px; }
+  .footer-cta p { margin: 0; }
+  .footer-grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px; padding: 56px 0; }
+  .mission { margin: 20px 0; max-width: 36ch; }
+  address { font-style: normal; display: grid; gap: 10px; }
+  address > * { display: flex; gap: 10px; align-items: flex-start; color: #9aa8c7; }
+  address :global(svg) { margin-top: 4px; flex: none; color: #5eead4; }
+  address a:hover { color: #fff; }
+  .col-title { color: #fff; font-weight: 600; margin: 4px 0 14px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  nav a { color: #9aa8c7; }
+  nav a:hover { color: #fff; }
+  .footer-bottom {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 0.08); font-size: 0.82rem; color: #6f7d9c;
+  }
+  @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
+</style>

@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import Ruo from '../../components/Ruo.astro';
+import { products, categories, assayMenu, type Category } from '../../data/products';
+
+const areaKeys = Object.keys(categories) as Category[];
+const menuAreas: Category[] = ['oncology', 'hematology', 'pharmacogenetics'];
+---
+<Base title="Products" description="TrimGen product catalog: STA™ mutation detection kits, eQ-PCR™ assays, WaxFree™ FFPE extraction, STA™ core reagents and TrueCopy™ mutation controls.">
+  <PageHero
+    compact
+    eyebrow="Product catalog"
+    title="Reagents for every step, from FFPE block to result."
+    lead={`${products.length} product lines across oncology, hematology, pharmacogenetics, sample preparation and pathogen detection.`}
+    crumbs={[{ label: 'Products' }]}
+  >
+    <label class="hero-search">
+      <Icon name="search" size={18} />
+      <span class="visually-hidden">Search products</span>
+      <input type="search" placeholder="Search by gene, mutation or catalog number — e.g. V600E, GP18" data-q autocomplete="off" />
+    </label>
+  </PageHero>
+
+  <section class="section catalog">
+    <div class="container">
+      <div class="filters" role="toolbar" aria-label="Filter products">
+        <div class="chips" role="group" aria-label="Area">
+          <button type="button" class="chip active" data-area="all">All <span>{products.length}</span></button>
+          {areaKeys.map((k) => (
+            <button type="button" class="chip" data-area={k} style={`--c:${categories[k].color}`}>
+              <span class="dot" style="background:var(--c)"></span>{categories[k].label}
+              <span>{products.filter((p) => p.category === k).length}</span>
+            </button>
+          ))}
+        </div>
+        <label class="platform">
+          <span>Platform</span>
+          <select class="select" data-platform>
+            <option value="">Any</option>
+            <option value="STA">STA™ (capillary)</option>
+            <option value="eQ-PCR">eQ-PCR™ (real-time PCR)</option>
+            <option value="WaxFree">WaxFree™ extraction</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="result-count" aria-live="polite" data-count></p>
+      <div class="grid grid-3" data-grid>
+        {products.map((p) => <ProductCard product={p} />)}
+      </div>
+      <div class="empty" hidden data-empty>
+        <Icon name="search" size={28} />
+        <p><strong>No products match.</strong> Try another gene or catalog number, or <a href="/contact">ask our scientists</a> — STA™ Core Reagents can be designed for almost any target.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="assay-menu">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Assay menu</p>
+        <h2>Gene × platform at a glance</h2>
+        <p class="lead">Catalog numbers by gene and detection platform. Core-reagent (Cor-A / Cor-C) assays use universal STA™ chemistry with gene-specific primers.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data menu">
+          <thead>
+            <tr>
+              <th>Gene</th>
+              <th>Area</th>
+              <th><span class="plat sta">STA™</span> capillary electrophoresis</th>
+              <th><span class="plat eq">eQ-PCR™</span> real-time PCR</th>
+              <th><span class="visually-hidden">Link</span></th>
+            </tr>
+          </thead>
+          {menuAreas.map((a) => (
+            <tbody>
+              {assayMenu.filter((m) => m.area === a).map((m) => (
+                <tr>
+                  <td class="gene">{m.gene}</td>
+                  <td><span class="area-pill" style={`--c:${categories[a].color}`}>{categories[a].label}</span></td>
+                  <td>{m.sta ? <span class="cell sta"><Icon name="check" size={14} />{m.sta}</span> : <span class="none">—</span>}</td>
+                  <td>{m.eq ? <span class="cell eq"><Icon name="check" size={14} />{m.eq}</span> : <span class="none">—</span>}</td>
+                  <td class="go">{m.slug ? <a href={`/products/${m.slug}`} aria-label={`${m.gene} details`}><Icon name="arrow" size={16} /></a> : <a href={`/contact?subject=${encodeURIComponent(m.gene + ' assay')}`} class="ask">Ask</a>}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <div style="margin-top:20px"><Ruo /></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.pcard')];
+  const q = document.querySelector<HTMLInputElement>('[data-q]')!;
+  const sel = document.querySelector<HTMLSelectElement>('[data-platform]')!;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip[data-area]')];
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+
+  const params = new URLSearchParams(location.search);
+  let area = params.get('area') ?? 'all';
+  q.value = params.get('q') ?? '';
+  if (!chips.some((c) => c.dataset.area === area)) area = 'all';
+  const plat0 = params.get('platform');
+  if (plat0 && [...sel.options].some((o) => o.value === plat0)) sel.value = plat0;
+
+  function apply() {
+    const terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const plat = sel.value;
+    let n = 0;
+    cards.forEach((c) => {
+      const ok =
+        (area === 'all' || c.dataset.area === area) &&
+        (!plat || (c.dataset.platform ?? '').split(' ').includes(plat)) &&
+        terms.every((t) => (c.dataset.search ?? '').includes(t));
+      c.hidden = !ok;
+      if (ok) n++;
+    });
+    chips.forEach((c) => c.classList.toggle('active', c.dataset.area === area));
+    count.textContent = `${n} product${n === 1 ? '' : 's'}`;
+    empty.hidden = n > 0;
+    const url = new URL(location.href);
+    area === 'all' ? url.searchParams.delete('area') : url.searchParams.set('area', area);
+    q.value ? url.searchParams.set('q', q.value) : url.searchParams.delete('q');
+    plat ? url.searchParams.set('platform', plat) : url.searchParams.delete('platform');
+    history.replaceState(null, '', url);
+  }
+  chips.forEach((c) => c.addEventListener('click', () => { area = c.dataset.area!; apply(); }));
+  q.addEventListener('input', apply);
+  sel.addEventListener('change', apply);
+  apply();
+</script>
+
+<style>
+  .hero-search {
+    display: flex; align-items: center; gap: 12px; max-width: 620px; margin-top: 8px;
+    background: #fff; border-radius: 999px; padding: 6px 8px 6px 20px; color: var(--muted);
+    box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.5);
+  }
+  .hero-search input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 1rem; padding: 10px 0; color: var(--ink); background: none; min-width: 0; }
+
+  .catalog { padding-top: 48px; }
+  .filters { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2); font: 500 0.88rem var(--font-sans); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip span:last-child { font: 600 0.72rem var(--font-mono); color: var(--faint); }
+  .chip:hover { border-color: var(--ink); }
+  .chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip.active span:last-child { color: #a5b3cf; }
+  .platform { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--muted); }
+  .platform .select { width: auto; padding: 8px 12px; border-radius: 999px; }
+  .result-count { font-size: 0.85rem; color: var(--muted); margin: 0 0 18px; }
+  .empty { text-align: center; padding: 48px 24px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); }
+  .empty :global(svg) { margin: 0 auto 12px; color: var(--faint); }
+
+  .menu tbody + tbody { border-top: 2px solid var(--line); }
+  .gene { font: 700 0.9rem var(--font-mono); color: var(--ink); white-space: nowrap; }
+  .plat { font: 700 0.72rem var(--font-sans); padding: 2px 8px; border-radius: 6px; margin-right: 4px; letter-spacing: 0.02em; }
+  .plat.sta { background: var(--brand-50); color: var(--brand); }
+  .plat.eq { background: var(--accent-50); color: #0b7a70; }
+  .cell { display: inline-flex; align-items: center; gap: 6px; font: 600 0.82rem var(--font-mono); padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+  .cell.sta { background: var(--brand-50); color: var(--brand-600); }
+  .cell.eq { background: var(--accent-50); color: #0b7a70; }
+  .none { color: var(--line-strong); }
+  .area-pill { font-size: 0.78rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .area-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .go { text-align: right; }
+  .go a { color: var(--faint); }
+  .go a:hover { color: var(--brand); }
+  .ask { font-size: 0.8rem; font-weight: 600; }
+</style>

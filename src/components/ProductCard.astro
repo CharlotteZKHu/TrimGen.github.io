@@ -1,0 +1,54 @@
+---
+import Icon from './Icon.astro';
+import { categories, type Product } from '../data/products';
+
+interface Props { product: Product; compact?: boolean }
+const { product: p, compact = false } = Astro.props;
+const cat = categories[p.category];
+const keyStat = p.stats?.[0];
+---
+<a
+  href={`/products/${p.slug}`}
+  class:list={['pcard', 'card', { compact }]}
+  style={`--c:${cat.color}`}
+  data-area={p.category}
+  data-platform={p.platforms.join(' ')}
+  data-search={`${p.name} ${p.short} ${p.tagline} ${p.order.map((o) => o.cat + ' ' + o.name + ' ' + o.targets).join(' ')}`.toLowerCase()}
+>
+  <div class="top">
+    <span class="gene">{p.short}</span>
+    <span class="area"><span class="dot" style="background:var(--c)"></span>{cat.label}</span>
+  </div>
+  <h3>{p.name}</h3>
+  <p class="tagline">{p.tagline}</p>
+  {!compact && (
+    <div class="meta">
+      {keyStat && <span class="stat"><strong>{keyStat.value}</strong> {keyStat.label}</span>}
+      <span class="tag-row">
+        {p.platforms.map((pl) => <span class="tag">{pl}</span>)}
+      </span>
+    </div>
+  )}
+  <span class="more">View product <Icon name="arrow" size={15} /></span>
+</a>
+
+<style>
+  .pcard { display: flex !important; flex-direction: column; gap: 6px; padding: 24px; overflow: hidden; }
+  .pcard::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); opacity: 0; transition: opacity 0.25s; }
+  .pcard:hover::before { opacity: 1; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .gene {
+    font: 700 0.8rem var(--font-mono); color: var(--c); padding: 4px 10px; border-radius: 8px;
+    background: color-mix(in srgb, var(--c) 10%, #fff);
+  }
+  .area { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); }
+  h3 { font-size: 1.1rem; margin: 0; }
+  .tagline { font-size: 0.9rem; color: var(--muted); margin: 0 0 8px; flex: 1; }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line); margin-top: auto; }
+  .stat { font-size: 0.8rem; color: var(--muted); }
+  .stat strong { font-family: var(--font-display); color: var(--ink); font-size: 1rem; }
+  .more { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--brand); margin-top: 12px; }
+  .more :global(svg) { transition: transform 0.2s; }
+  .pcard:hover .more :global(svg) { transform: translateX(3px); }
+  .compact .tagline { margin-bottom: 0; }
+</style>

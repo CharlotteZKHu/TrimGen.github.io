@@ -1,0 +1,87 @@
+---
+import { sigmoidPath } from '../../scripts/trace';
+
+/** Schematic amplification plot: eQ-PCR™ crosses threshold ~10 cycles earlier. */
+interface Props { dark?: boolean }
+const { dark = false } = Astro.props;
+const W = 480, H = 220, CYC = 40;
+const ctEq = 21, ctStd = 31;
+const thr = 0.12;
+// x where each curve crosses the threshold (solve plateau/(1+e^-k(c-m)) = thr)
+const k = 0.55, plat = 0.86, platStd = 0.62;
+const cross = (m: number, p: number) => m - Math.log(p / thr - 1) / k;
+const xEq = (cross(ctEq, plat) / CYC) * W, xStd = (cross(ctStd, platStd) / CYC) * W;
+const yThr = H - thr * H;
+---
+<figure class:list={['amp', { dark }]} aria-label="Schematic amplification curves: eQ-PCR reaches the detection threshold about 10 cycles earlier than conventional real-time PCR">
+  <svg viewBox={`-34 -10 ${W + 44} ${H + 44}`}>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ah" /></marker></defs>
+    {[0, 10, 20, 30, 40].map((c) => (
+      <g>
+        <line x1={(c / CYC) * W} x2={(c / CYC) * W} y1="0" y2={H} class="grid" />
+        <text x={(c / CYC) * W} y={H + 18} class="tick" text-anchor="middle">{c}</text>
+      </g>
+    ))}
+    <line x1="0" x2={W} y1={H} y2={H} class="axis" />
+    <line x1="0" x2="0" y1="0" y2={H} class="axis" />
+    <text x={W / 2} y={H + 36} class="axis-title" text-anchor="middle">PCR cycle</text>
+    <text transform={`translate(-22 ${H / 2}) rotate(-90)`} class="axis-title" text-anchor="middle">Fluorescence</text>
+
+    <line x1="0" x2={W} y1={yThr} y2={yThr} class="thr" />
+    <text x={W - 2} y={yThr - 6} class="thr-label" text-anchor="end">Threshold</text>
+
+    <path d={sigmoidPath(W, H, ctStd, { steep: k, plateau: platStd })} class="curve std" pathLength="1" />
+    <path d={sigmoidPath(W, H, ctEq, { steep: k, plateau: plat })} class="curve eq" pathLength="1" />
+
+    <g class="gap">
+      <circle cx={xEq} cy={yThr} r="4.5" class="hit eq" />
+      <circle cx={xStd} cy={yThr} r="4.5" class="hit std" />
+      <line x1={xEq + 8} x2={xStd - 8} y1={yThr + 12} y2={yThr + 12} marker-end="url(#ah)" />
+      <text x={xStd - 12} y={yThr - 10} text-anchor="end">≈10 cycles earlier</text>
+    </g>
+  </svg>
+  <figcaption>
+    <span><i class="sw eq"></i>eQ-PCR™</span>
+    <span><i class="sw std"></i>Conventional real-time PCR</span>
+    <span class="schematic-note">Schematic</span>
+  </figcaption>
+</figure>
+
+<style>
+  .amp { margin: 0; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .grid { stroke: var(--line); stroke-dasharray: 2 4; }
+  .axis { stroke: var(--line-strong); }
+  .tick { font: 11px var(--font-mono); fill: var(--faint); }
+  .axis-title { font: 600 11px var(--font-sans); fill: var(--muted); }
+  .thr { stroke: var(--dye-yellow); stroke-dasharray: 6 4; stroke-width: 1.4; }
+  .thr-label { font: 600 10.5px var(--font-sans); fill: #b45309; }
+  .curve { fill: none; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s cubic-bezier(.5,.1,.2,1) forwards; }
+  .curve.eq { stroke: var(--accent); animation-delay: 0.2s; }
+  .curve.std { stroke: #94a3b8; animation-delay: 0.5s; }
+  .gap line { stroke: var(--ink); stroke-width: 1.2; }
+  .ah { fill: var(--ink); }
+  .hit { stroke: #fff; stroke-width: 1.5; opacity: 0; animation: fade 0.4s ease 1.9s forwards; }
+  .hit.eq { fill: var(--accent); }
+  .hit.std { fill: #94a3b8; }
+  @keyframes fade { to { opacity: 1; } }
+  .gap text { font: 700 12px var(--font-sans); fill: var(--ink); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  figcaption { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 0.82rem; color: var(--muted); margin-top: 8px; padding-left: 8px; }
+  figcaption span { display: inline-flex; gap: 8px; align-items: center; }
+  .sw { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+  .sw.eq { background: var(--accent); }
+  .sw.std { background: #94a3b8; }
+  .schematic-note { margin-left: auto; }
+
+  .dark .grid { stroke: rgb(148 163 200 / 0.14); }
+  .dark .axis { stroke: rgb(148 163 200 / 0.35); }
+  .dark .tick, .dark .axis-title { fill: #8b9abb; }
+  .dark .gap line { stroke: #fff; }
+  .dark .ah { fill: #fff; }
+  .dark .hit { stroke: var(--navy-800); }
+  .dark .gap text { fill: #fff; }
+  .dark .curve.eq { stroke: #5eead4; }
+  .dark .curve.std { stroke: #64748b; }
+  .dark figcaption { color: #a5b3cf; }
+</style>

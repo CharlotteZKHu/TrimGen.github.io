@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import StatBand from '../components/StatBand.astro';
+import { company } from '../data/site';
+import { countryCount } from '../data/distributors';
+
+const values = [
+  { icon: 'target', title: 'Accurate', text: 'Mutations confirmed by both fragment size and colour, with sequencing-like specificity.' },
+  { icon: 'zoom', title: 'Sensitive', text: 'Signal enrichment that detects 1–2% mutations, even in small samples such as FNA.' },
+  { icon: 'shield', title: 'Reliable', text: 'Experience with FDA 510(k) quality-assured reagents; products used by clinical laboratories globally.' },
+  { icon: 'chart', title: 'Affordable', text: 'Results in 3 hours on existing sequencers, at a fraction of the cost of NGS.' },
+];
+const milestones = [
+  { year: '1999', text: 'TrimGen founded in Maryland as a privately held diagnostics company.' },
+  { year: '2004', text: 'STA™ mutation detection in use by laboratories worldwide.' },
+  { year: '10+ yrs', text: 'WaxFree™ extraction used in clinical testing and research.' },
+  { year: 'Today', text: `Products available in ${countryCount} countries through authorized distributors.` },
+];
+---
+<Base title="About Us" description="TrimGen is a privately held diagnostics company founded in 1999 in Sparks, Maryland, developing advanced genetic tests for predictive, preventative and affordable personalized medicine.">
+  <PageHero
+    eyebrow="About TrimGen"
+    title="Advanced genetic tests for affordable personalized medicine."
+    lead={`Founded in ${company.founded} and headquartered in ${company.address.city}, Maryland, TrimGen develops proprietary molecular technologies and the reagents built on them, used by clinical laboratories around the world.`}
+    crumbs={[{ label: 'Company' }]}
+  />
+
+  <div class="container stats-wrap">
+    <StatBand stats={[
+      { value: String(company.founded), label: 'founded, privately held' },
+      { value: 'Sparks, MD', label: 'headquarters' },
+      { value: String(countryCount), label: 'countries served' },
+      { value: '100s', label: 'of academic publications citing our products' },
+    ]} />
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="prose">
+          <p class="eyebrow">Who we are</p>
+          <h2>Genetic testing products for biomedical professionals.</h2>
+          <p>TrimGen provides genetic testing products that help biomedical professionals in clinical research and early disease detection. The company holds several proprietary technologies in molecular testing — STA™, eQ-PCR™ and WaxFree™ — and every product is built on them.</p>
+          <p>With experience in FDA 510(k) quality-assured reagents, our products are used by many clinical laboratories globally and have been credited in hundreds of academic publications.</p>
+        </div>
+        <blockquote class="mission reveal">
+          <Icon name="quote" size={32} />
+          <p>{company.mission}</p>
+          <cite>Our mission</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head center"><p class="eyebrow">What we stand for</p><h2>Accurate, sensitive, reliable, affordable.</h2></div>
+      <div class="grid grid-4">
+        {values.map((v, i) => (
+          <div class="card reveal" style={`transition-delay:${i * 80}ms`}>
+            <span class="icon-badge"><Icon name={v.icon} /></span>
+            <h3>{v.title}</h3>
+            <p class="muted">{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow">Milestones</p><h2>Since 1999</h2></div>
+      <ol class="timeline">
+        {milestones.map((m, i) => (
+          <li class="reveal" style={`transition-delay:${i * 100}ms`}>
+            <span class="year">{m.year}</span>
+            <p>{m.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--soft section--tight">
+    <div class="container">
+      <div class="grid grid-2">
+        <div class="card visit">
+          <span class="icon-badge"><Icon name="building" /></span>
+          <h3>Headquarters</h3>
+          <p>{company.legalName}<br />{company.address.street}<br />{company.address.city}, {company.address.region} {company.address.postal}<br />{company.address.country}</p>
+          <a class="link-arrow" href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(`${company.address.street}, ${company.address.city}, MD ${company.address.postal}`)}`} target="_blank" rel="noopener">Open in maps <Icon name="external" /></a>
+        </div>
+        <div class="card visit">
+          <span class="icon-badge teal"><Icon name="globe" /></span>
+          <h3>Worldwide</h3>
+          <p>Our products are available through authorized distributors in North America, Asia, Europe and other regions.</p>
+          <a class="link-arrow" href="/distributors">See distributor countries <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .stats-wrap { position: relative; margin-top: -44px; z-index: 2; }
+  .stats-wrap :global(.stats) { box-shadow: var(--shadow-lg); }
+  .mission { margin: 0; padding: 40px; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--navy-800), var(--navy-700)); color: #fff; box-shadow: var(--shadow-lg); }
+  .mission :global(svg) { color: #5eead4; margin-bottom: 18px; }
+  .mission p { font-family: var(--font-display); font-size: clamp(1.3rem, 2.2vw, 1.7rem); line-height: 1.35; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 18px; }
+  .mission cite { font-style: normal; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: #93a3c5; }
+  .timeline { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: linear-gradient(90deg, var(--brand), var(--accent)); opacity: 0.3; }
+  .timeline li { position: relative; padding-top: 40px; }
+  .timeline li::before { content: ''; position: absolute; top: 4px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--brand); }
+  .timeline li:last-child::before { background: var(--accent); border-color: var(--accent); }
+  .year { font: 800 1.6rem var(--font-display); color: var(--ink); letter-spacing: -0.03em; }
+  .timeline p { color: var(--muted); margin: 6px 0 0; }
+  @media (max-width: 760px) { .timeline { grid-template-columns: 1fr 1fr; } .timeline::before { display: none; } }
+  .visit p { color: var(--ink-2); }
+</style>

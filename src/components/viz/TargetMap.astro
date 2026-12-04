@@ -1,0 +1,39 @@
+---
+/** Mutation / allele coverage, one row per codon or tube. */
+interface Props { groups: { group: string; items: string[] }[] }
+const { groups } = Astro.props;
+const palette = ['var(--dye-blue)', 'var(--dye-green)', 'var(--dye-red)', 'var(--dye-yellow)', '#7c3aed'];
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+---
+<div class="tmap">
+  {groups.map((g, i) => (
+    <div class="row" style={`--c:${palette[i % palette.length]}`}>
+      <div class="group">
+        <span class="swatch"></span>
+        <span>{g.group}</span>
+        <span class="count">{g.items.length}</span>
+      </div>
+      <div class="chips">
+        {g.items.map((it, j) => <span class="chip reveal" style={`transition-delay:${(i * 4 + j) * 35}ms`}>{it}</span>)}
+      </div>
+    </div>
+  ))}
+  {total > 3 && <p class="sum"><strong>{total}</strong> targets covered</p>}
+</div>
+
+<style>
+  .tmap { display: grid; gap: 4px; }
+  .row { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .row:last-of-type { border-bottom: 0; }
+  .group { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); font-size: 0.93rem; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+  .count { margin-left: auto; font: 600 0.75rem var(--font-mono); color: var(--faint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: 600 0.85rem var(--font-mono); color: var(--ink); padding: 6px 12px; border-radius: 8px;
+    background: color-mix(in srgb, var(--c) 9%, #fff); border: 1px solid color-mix(in srgb, var(--c) 28%, #fff);
+  }
+  .sum { margin: 12px 0 0; font-size: 0.85rem; color: var(--muted); }
+  .sum strong { color: var(--ink); }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; gap: 10px; } .count { margin-left: 8px; } }
+</style>

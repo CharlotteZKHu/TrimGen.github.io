@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { company } from '../data/site';
+
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
+const states = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+const topics = ['Product information', 'Quote request', 'Technical support', 'Custom assay design', 'Distribution partnership', 'Other'];
+---
+<Base title="Contact Us" description="Contact TrimGen in Sparks, Maryland: product questions, quotes, technical support and distributor enquiries.">
+  <PageHero
+    compact
+    eyebrow="Contact"
+    title="Contact TrimGen."
+    lead="Questions about an assay, a quote, technical support or a custom panel? All responses are delivered within 24 hours of business operation."
+    crumbs={[{ label: 'Company', href: '/company' }, { label: 'Contact' }]}
+  />
+
+  <section class="section">
+    <div class="container contact">
+      <aside class="info">
+        <a class="card info-card" href={company.phoneHref}>
+          <span class="icon-badge"><Icon name="phone" /></span>
+          <span><span class="k">Phone</span><strong>{company.phone}</strong></span>
+        </a>
+        <a class="card info-card" href={company.tollFreeHref}>
+          <span class="icon-badge"><Icon name="phone" /></span>
+          <span><span class="k">Toll-free (US)</span><strong>{company.tollFree}</strong></span>
+        </a>
+        <div class="card info-card">
+          <span class="icon-badge teal"><Icon name="clock" /></span>
+          <span><span class="k">Business hours</span><strong>{company.hours}</strong></span>
+        </div>
+        <div class="card info-card">
+          <span class="icon-badge teal"><Icon name="pin" /></span>
+          <span><span class="k">Address</span><strong>{company.legalName}</strong><span class="addr">{company.address.street}<br />{company.address.city}, {company.address.region} {company.address.postal}</span></span>
+        </div>
+        <p class="fax">Fax {company.fax}</p>
+        <p class="dist">Outside the US? Our products are also available through <a href="/distributors">authorized distributors</a>.</p>
+      </aside>
+
+      <form class="card form" data-contact data-endpoint={endpoint} novalidate>
+        <h2>Send us a message</h2>
+        <p class="muted small">Fields marked <span class="req">*</span> are required. Please do not include patient information.</p>
+        <div class="row2">
+          <div class="field"><label for="name">Full name <span class="req">*</span></label><input class="input" id="name" name="name" required autocomplete="name" /></div>
+          <div class="field"><label for="organization">Organization</label><input class="input" id="organization" name="organization" autocomplete="organization" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="email">Email <span class="req">*</span></label><input class="input" id="email" name="email" type="email" required autocomplete="email" /></div>
+          <div class="field"><label for="phone">Phone <span class="req">*</span></label><input class="input" id="phone" name="phone" type="tel" required autocomplete="tel" /></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="country">Country</label><input class="input" id="country" name="country" autocomplete="country-name" /></div>
+          <div class="field"><label for="city">City</label><input class="input" id="city" name="city" autocomplete="address-level2" /></div>
+          <div class="field">
+            <label for="state">State (US only)</label>
+            <select class="select" id="state" name="state"><option value="">—</option>{states.map((s) => <option>{s}</option>)}</select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="topic">Topic</label>
+          <select class="select" id="topic" name="topic">{topics.map((t) => <option>{t}</option>)}</select>
+        </div>
+        <div class="field"><label for="subject">Subject <span class="req">*</span></label><input class="input" id="subject" name="subject" required /></div>
+        <div class="field"><label for="message">Message <span class="req">*</span></label><textarea class="textarea" id="message" name="message" required></textarea></div>
+        <!-- honeypot -->
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="visually-hidden" aria-hidden="true" />
+        <div class="submit-row">
+          <button class="btn btn-primary" type="submit">Send message <Icon name="arrow" /></button>
+          <span class="muted small">By sending, you agree to our <a href="/privacy">privacy policy</a>.</span>
+        </div>
+        <p class="status" role="status" data-status hidden></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact]')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const params = new URLSearchParams(location.search);
+  const subj = params.get('subject');
+  if (subj) {
+    (form.elements.namedItem('subject') as HTMLInputElement).value = subj.slice(0, 200);
+    const topic = form.elements.namedItem('topic') as HTMLSelectElement;
+    if (/quote/i.test(subj)) topic.value = 'Quote request';
+    else if (/distribut/i.test(subj)) topic.value = 'Distribution partnership';
+  }
+
+  const show = (msg: string, kind: 'ok' | 'err') => {
+    status.hidden = false;
+    status.textContent = msg;
+    status.className = `status ${kind}`;
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    form.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
+    const bad = [...form.querySelectorAll<HTMLInputElement>('[required]')].filter((el) => !el.checkValidity());
+    if (bad.length) {
+      bad.forEach((el) => el.classList.add('invalid'));
+      bad[0].focus();
+      show('Please fill in the required fields.', 'err');
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form).entries());
+    if (data.website) return; // bot
+    delete data.website;
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) {
+      show('Online messages are not connected yet. Please call +1 (410) 472-1100 or toll-free +1 (888) 825-6005.', 'err');
+      return;
+    }
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    btn.disabled = true;
+    try {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      show('Thank you — your message was sent. All responses are delivered within 24 hours of business operation.', 'ok');
+    } catch {
+      show('Sorry, the message could not be sent. Please try again or call +1 (410) 472-1100.', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .contact { display: grid; grid-template-columns: 360px 1fr; gap: 32px; align-items: start; }
+  @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
+  .info { display: grid; gap: 12px; }
+  .info-card { display: flex !important; gap: 16px; align-items: center; padding: 18px 20px; }
+  .info-card .icon-badge { margin: 0; flex: none; }
+  .info-card > span:last-child { display: grid; gap: 2px; }
+  .k { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+  .info-card strong { color: var(--ink); font-weight: 600; }
+  .addr { font-size: 0.9rem; color: var(--muted); }
+  .fax, .dist { font-size: 0.88rem; color: var(--muted); margin: 4px 4px 0; }
+  .form { padding: clamp(24px, 4vw, 40px); display: grid; gap: 18px; }
+  .form h2 { font-size: 1.5rem; margin: 0; }
+  .form > p { margin: -10px 0 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .row2, .row3 { grid-template-columns: 1fr; } }
+  .req { color: var(--dye-red); }
+  :global(.invalid) { border-color: var(--dye-red) !important; box-shadow: 0 0 0 4px rgb(225 29 72 / 0.1) !important; }
+  .submit-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .status { margin: 0; padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; }
+  .status.ok { background: #dcfce7; color: #166534; }
+  .status.err { background: #fff7ed; color: #9a3412; }
+</style>

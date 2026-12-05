@@ -46,5 +46,12 @@ To add a product: add an entry to `products` (and its documents to
    CYP2D6 manual (GP11), KRAS codon 12/13 manual (GP05-C3), EGFR protocol v3.6.
    Upload them and add `file:` in `documents.ts`.
 5. **Content review** by the scientific team (see `CONTENT-REVIEW.md`).
-6. **Hosting.** Any static host. `dist/_redirects` gives 301s on Cloudflare Pages
+6. **Review preview (GitHub Pages).** `.github/workflows/deploy-pages.yml` builds
+   on every push to `main` and publishes to
+   `https://<user>.github.io/<repo>/`. One-time setup: repo **Settings → Pages →
+   Source: GitHub Actions**. The preview build sets `SITE_BASE=/<repo>` (prefixes
+   every link) and `PREVIEW_NOINDEX=1` (noindex + `Disallow: /`). The production
+   build leaves both unset. GitHub Pages ignores `_redirects`, and the contact form
+   has no endpoint there.
+7. **Hosting.** Any static host. `dist/_redirects` gives 301s on Cloudflare Pages
    and Netlify; on other hosts, configure the same rules from `redirects.mjs`.

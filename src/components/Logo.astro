@@ -1,30 +1,23 @@
 ---
 /**
- * Wordmark. PLACEHOLDER: replace the mark below with the official TrimGen
- * logo artwork (SVG preferred) before launch.
+ * Official TrimGen logo (transparent PNG). Master artwork:
+ * src/assets/brand/trimgen-logo.png; regenerate the web files with
+ * `python3 tools/brand-assets.py`.
+ *
+ * Both versions are rendered; CSS shows one. `inverse` = always the reversed
+ * (white) logo, for dark backgrounds. The header switches between them itself.
  */
 interface Props { inverse?: boolean }
 const { inverse = false } = Astro.props;
 ---
 <span class:list={['logo', { inverse }]}>
-  <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
-    <rect width="40" height="40" rx="11" class="logo-bg" />
-    <path d="M7 29 C11 29 12 12 14.5 12 S17.5 29 20 29 S22.5 19 25 19 S28.5 29 33 29" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-    <circle cx="14.5" cy="12" r="2.4" fill="#5eead4" />
-  </svg>
-  <span class="logo-text">
-    <span class="logo-name">TrimGen</span>
-    <span class="logo-sub">Genetic Diagnostics</span>
-  </span>
+  <img class="logo-img logo-color" src="/brand/trimgen-logo.png" alt="TrimGen Genetic Diagnostics" width="413" height="180" />
+  <img class="logo-img logo-reverse" src="/brand/trimgen-logo-reverse.png" alt="TrimGen Genetic Diagnostics" width="413" height="180" />
 </span>
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
-  .logo-mark { width: 36px; height: 36px; flex: none; }
-  .logo-bg { fill: var(--brand); }
-  .logo-text { display: flex; flex-direction: column; line-height: 1; }
-  .logo-name { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; letter-spacing: -0.03em; }
-  .logo-sub { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
-  .inverse { color: #fff; }
-  .inverse .logo-sub { color: #93a3c5; }
+  .logo { display: inline-flex; align-items: center; }
+  .logo-img { display: block; height: var(--logo-h, 50px); width: auto; }
+  .logo-reverse, .inverse .logo-color { display: none; }
+  .inverse .logo-reverse { display: block; }
 </style>

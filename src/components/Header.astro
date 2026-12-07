@@ -165,8 +165,11 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
 
   .nav-inner { display: flex; align-items: center; height: var(--header-h); gap: 24px; }
   .brand { flex: none; color: inherit; }
-  .brand :global(.logo) { color: inherit; }
-  .site-header:not(.scrolled):not(.menu-open) .brand :global(.logo-sub) { color: #93a3c5; }
+  /* Over the dark hero: reversed logo. Once the bar turns white: colour logo. */
+  .site-header:not(.scrolled):not(.menu-open) .brand :global(.logo-color) { display: none; }
+  .site-header:not(.scrolled):not(.menu-open) .brand :global(.logo-reverse) { display: block; }
+  .brand { --logo-h: 60px; }
+  @media (max-width: 480px) { .brand { --logo-h: 50px; } }
 
   .primary { margin-left: auto; }
   .menu { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }

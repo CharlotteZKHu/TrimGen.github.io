@@ -64,7 +64,7 @@ and distributor countries all match the old site.
 
 ### Headlines and marketing copy
 - Page headlines and intros, for example "Accurate, sensitive genetic testing — on the instruments you already have.", "STA™: see the peak, see the mutation.", "eQ-PCR™: a stronger signal, sooner.", "WaxFree™: keep the DNA other kits throw away.", "Proprietary chemistry, standard instruments."
-- Header strip: "Research-use reagents for molecular diagnostics labs, since 1999"; logo subtitle "Genetic Diagnostics" (the logo itself is a placeholder).
+- Header strip: "Research-use reagents for molecular diagnostics labs, since 1999"; the logo is now the official artwork (trimgenIcon.png), with a reversed white version made for dark backgrounds.
 - One-line **tagline** and **summary** for every product (product cards, search results, page heads). They restate the product page facts.
 - Short **titles on the highlight cards** ("More mutations", "Small samples", "Double-confirmed calls" …). The text under them is from the old "The difference" lists. KRAS borrows "double-confirmed by peak colour and size" from the NRAS/BRAF wording.
 - **Category blurbs** (Oncology, Hematology, Pharmacogenetics, …) and the home page section headings ("One platform for oncology, hematology and pharmacogenetics.", "The driver mutations of MPN, AML and lymphoma — on one platform.", "Three technologies. One goal: results you can trust from less sample.").

@@ -85,7 +85,7 @@ const topics=[
       if(mobile()){
         if(box.top>innerHeight*.50 || btn.getBoundingClientRect().top<65)
           btn.scrollIntoView({behavior:'instant',block:'start'});
-      }else if(box.top<78 || box.top>innerHeight*.46){
+      }else if(box.top<78 || box.top>innerHeight*.46 || (btn===choices[2] && panel.querySelector('.appeals').getBoundingClientRect().bottom>innerHeight)){
         panel.scrollIntoView({behavior:'instant',block:'start'});
       }
     }

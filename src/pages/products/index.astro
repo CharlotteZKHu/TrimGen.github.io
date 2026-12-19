@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Icon from '../../components/Icon.astro';
-import Ruo from '../../components/Ruo.astro';
+
 import { products, categories, assayMenu, type Category } from '../../data/products';
 
 const areaKeys = Object.keys(categories) as Category[];
@@ -91,7 +91,7 @@ const menuAreas: Category[] = ['oncology', 'hematology', 'pharmacogenetics'];
           ))}
         </table>
       </div>
-      <div style="margin-top:20px"><Ruo /></div>
+      <div style="margin-top:20px"><p class="ruo"><Icon name="info"/><span>Check each product’s intended use. Products labeled RUO are for research use only and are not for use in diagnostic procedures.</span></p></div>
     </div>
   </section>
 </Base>

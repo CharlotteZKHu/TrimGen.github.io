@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { nav as original, company, RUO_NOTICE } from '../data/site';
+import { nav as original, company } from '../data/site';
 
 const nav: typeof original = [original[0], {label:'Compare methods',href:'/#compare'},original[2],original[1],original[3]];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -10,7 +10,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
 <header class="site-header" data-header>
   <div class="topbar">
     <div class="container topbar-inner">
-      <span class="topbar-note">{RUO_NOTICE}</span>
+      <span class="topbar-note">Serving clinical and research laboratories</span>
       <div class="topbar-links">
         <a href={company.phoneHref}><Icon name="phone" size={14} /> {company.phone}</a>
         <a href={company.tollFreeHref}>Toll-free {company.tollFree}</a>

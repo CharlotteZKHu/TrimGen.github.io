@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { company, RUO_NOTICE } from '../data/site';
+import { company } from '../data/site';
 
 const year = new Date().getFullYear();
 const cols = [
@@ -70,7 +70,7 @@ const cols = [
 
     <div class="footer-bottom">
       <span>© {year} {company.legalName}. All rights reserved.</span>
-      <span>{RUO_NOTICE}</span>
+      <span>See each product’s labeling for its intended use.</span>
     </div>
   </div>
 </footer>

@@ -1,10 +1,14 @@
-# TrimGen V3.6 · Method comparison cards
+# TrimGen V3.7 · Claims and appeals
 
-Open index.html in the review package. The home page supports #biopsy, #multiplex and #ngs to select a comparison. The comparison cards identify the TrimGen product, its capability and the comparison method. The NGS panel features the Florida Medicaid managed care survey and three expandable sections. Product pages, original assets and the other comparisons are unchanged.
+Open index.html in the review package. The home page supports #biopsy, #multiplex and #ngs to select a comparison. The comparison cards identify the TrimGen product, its capability and the comparison method. The NGS panel features independent Florida Medicaid and XiFin analyses. Product records, original assets and the other comparisons are unchanged.
 
 ## Claims data
 
 The first graphic shows an approximate share of initial denials among biomarker claims. The second shows the share of those denials attributed to missing prior authorization. Both use FY 2023–24 plan survey data. Neither measures the rate of final nonpayment, the rate for NGS alone, or relative reimbursement by assay platform. The 2025 AHCA report links point to PDF pages 4 and 11 (Table 6). The chart animation honors reduced-motion preferences. Prior evidence and links remain in the expandable sections.
+
+The separate appeals graphic calculates an estimated 87% unsuccessful share from the approximately 13% appeal success rate reported in [XiFin’s May–September 2026 analysis](https://www.xifin.com/resource/blog-post/ccla-2026-key-takeaways-shaping-laboratory-reimbursement-in-2027/). It covers molecular and genomic testing appeals rather than all claims. These appeals are independent of the Florida survey.
+
+Company copy reflects [TrimGen’s clinical laboratory customers](https://www.trimgen.com/company). Each product’s labeling governs its intended use. The original product ordering notices and product manuals remain unchanged.
 
 The needle, tissue sample, variant markers and tube counts are illustrations. GP06 coverage and the single detection tube format follow the TrimGen GP06 v1.4 manual, page 4. Two of the five nucleotide variants encode Q61H. The KRAS 1–2% figure is manufacturer-reported at family level. It is not a clinical accuracy rate or a GP06-specific 95% limit of detection. The clinical literature and manufacturer sources are linked in the page.
 
@@ -35,4 +39,4 @@ Keep the preview folder intact. Literature and external policy links require int
 
 The two animation panels are in src/components/KrasStories.astro. The vector drawings in src/illustrations/kras.js are shared with the GIF renderer. To regenerate the presentation GIFs, use node tools/render-review.mjs --full and then run python3 tools/review-gifs.py with Pillow available. The renderer uses sharp from Astro's dependency tree. Generated frames are stored in frames/ and animations in review-gifs/.
 
-Run `node tools/render-coverage.mjs` for the standalone Florida Medicaid review graphic in SVG, PNG and GIF formats.
+Run `node tools/render-coverage.mjs` for the standalone claims and appeals graphic in SVG, PNG and GIF formats.

@@ -1,6 +1,6 @@
-# TrimGen V3.5 · Florida Medicaid claims
+# TrimGen V3.6 · Method comparison cards
 
-Open index.html in the review package. The home page supports #biopsy, #multiplex and #ngs to select a comparison. The NGS panel features the Florida Medicaid managed care survey and three expandable sections. Product pages, original assets and the other comparisons are unchanged.
+Open index.html in the review package. The home page supports #biopsy, #multiplex and #ngs to select a comparison. The comparison cards identify the TrimGen product, its capability and the comparison method. The NGS panel features the Florida Medicaid managed care survey and three expandable sections. Product pages, original assets and the other comparisons are unchanged.
 
 ## Claims data
 

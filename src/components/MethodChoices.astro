@@ -6,9 +6,9 @@ import drawings from '../illustrations/kras.js?raw';
 import review from '../illustrations/review.js?raw';
 const inlineStories='(() => {'+drawings.replace(/export \{[^}]+\};/,'')+'\n'+review+'})();';
 const topics=[
- ['Sanger sequencing','Sensitivity & variant identification'],
- ['Singleplex PCR','Specimen use & lab costs'],
- ['Broad-panel NGS','Coverage & prior authorization']
+  {product:'TrimGen STA™',benefit:'Detect low-level KRAS variants',method:'Sanger sequencing'},
+  {product:'TrimGen GP06',benefit:'5 variants in 1 detection tube',method:'Singleplex PCR'},
+  {product:'TrimGen targeted kits',benefit:'Focus on selected variants',method:'Broad-panel NGS'}
 ];
 ---
 <section id="compare" aria-labelledby="compare-title">
@@ -16,10 +16,34 @@ const topics=[
     <p class="eyebrow">Method comparison</p>
     <h2 id="compare-title">Limited sample. <span>More answers.</span></h2>
     <div class="compare-body" data-methods>
-      <div class="choices" role="group" aria-label="Choose a comparison">
-        {topics.map(([label,focus],i)=>
+      <div class="choices" role="group" aria-label="Compare TrimGen with other testing methods">
+        {topics.map(({product,benefit,method},i)=>
           <button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'method-'+i} id={'choice-'+i}>
-            <span><b>{label}</b><small>{focus}</small></span><Icon name="arrow" size={21}/>
+            <span class="symbol" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+                {i===0&&<>
+                  <path class="secondary" d="M3 31h34M3 27h1.5c3 0 2-12 5-12s2 12 5 12H18m5 0h2c3 0 2-17 5-17s2 17 6 17h1"/>
+                  <path d="M10 27h4c4 0 3-22 6-22s2 22 6 22h4"/>
+                  <circle cx="20" cy="5" r="2.2" fill="currentColor" stroke="none"/>
+                </>}
+                {i===1&&<>
+                  <path class="secondary" d="M11 14l1 10 6.3 10.2a2 2 0 0 0 3.4 0L28 24l1-10M9 14v-3h22v3Z"/>
+                  <path d="M14 22h12l-6 10Z" fill="currentColor" opacity=".24" stroke="none"/>
+                  <path d="M13 22h14m-2-4h3m-5 8h2"/>
+                  {[0,1,2,3,4].map(k=><circle fill="currentColor" stroke="none" cx={8+6*k} cy={k%2?6:4} r="2"/>)}
+                </>}
+                {i===2&&<>
+                  <path d="M4 14V8a4 4 0 0 1 4-4h6m12 0h6a4 4 0 0 1 4 4v6m0 12v6a4 4 0 0 1-4 4h-6m-12 0H8a4 4 0 0 1-4-4v-6"/>
+                  {Array.from({length:9},(_,n)=><circle class:list={{secondary:n!==4}} cx={11+9*(n%3)} cy={11+9*Math.floor(n/3)} r={n===4?4.3:1.9} fill="currentColor" stroke="none"/>)}
+                </>}
+              </svg>
+            </span>
+            <span class="copy">
+              <span class="owner">{product}</span>
+              <strong>{benefit}</strong>
+              <span class="opponent"><span>vs.</span> {method}</span>
+            </span>
+            <span class="direction" aria-hidden="true"><Icon name="arrow" size={20}/></span>
           </button>)}
       </div>
       <div class="panels">
@@ -44,7 +68,7 @@ const topics=[
   (() => {
     const root = document.querySelector('[data-methods]');
     const choices = [...root.querySelectorAll('.choices button')];
-    choices.forEach(btn => btn.addEventListener('click',() => {
+    function selectMethod(btn){
       for (const option of choices) {
         const active = option === btn;
         option.setAttribute('aria-pressed', String(active));
@@ -52,30 +76,34 @@ const topics=[
         panel.hidden = !active;
         if (!active) panel.querySelectorAll('details').forEach(detail => detail.open = false);
       }
-    }));
+    }
     const section = document.getElementById('compare');
-    // Keep the evidence in view when arriving from a longer comparison.
-    const alignCoverage = () => {
-      const mobile = matchMedia('(max-width:790px)').matches;
-      const anchor = mobile ? choices[2] : document.getElementById('method-2');
-      anchor.scrollIntoView({behavior:'instant',block:'start'});
-    };
-    choices[2].addEventListener('click',()=>{
-      const box = document.getElementById('method-2').querySelector('figure').getBoundingClientRect();
-      if(box.top<70 || box.bottom>innerHeight)alignCoverage();
-    });
+    const mobile = () => matchMedia('(max-width:790px)').matches;
+    function alignPanel(btn){
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      const box = panel.getBoundingClientRect();
+      if(mobile()){
+        if(box.top>innerHeight*.50 || btn.getBoundingClientRect().top<65)
+          btn.scrollIntoView({behavior:'instant',block:'start'});
+      }else if(box.top<78 || box.top>innerHeight*.46){
+        panel.scrollIntoView({behavior:'instant',block:'start'});
+      }
+    }
+    choices.forEach(btn => btn.addEventListener('click',()=>{
+      selectMethod(btn);
+      alignPanel(btn);
+    }));
     const hashes = ['#biopsy','#multiplex','#ngs'];
     function deepLink(){
       const index = hashes.indexOf(location.hash);
       if(index<0)return;
-      choices[index].click();
-      if(index===2 && matchMedia('(max-width:790px)').matches){alignCoverage();return}
-      section.scrollIntoView({behavior:'instant'});
+      selectMethod(choices[index]);
+      (mobile()?choices[index]:section).scrollIntoView({behavior:'instant',block:'start'});
     }
     root.querySelector('[data-next-case]').addEventListener('click',()=>{
-      choices[1].click();
+      selectMethod(choices[1]);
       choices[1].focus({preventScroll:true});
-      section.scrollIntoView({behavior:'instant'});
+      (mobile()?choices[1]:section).scrollIntoView({behavior:'instant',block:'start'});
     });
     window.addEventListener('hashchange',deepLink);
     deepLink();
@@ -83,27 +111,67 @@ const topics=[
 </script>
 <script is:inline set:html={inlineStories}></script>
 <style>
-  #method-2,#choice-2{scroll-margin-top:calc(var(--header-h) + 12px)}
+  article,.choices button{scroll-margin-top:calc(var(--header-h) + 12px)}
   #compare{padding-block:clamp(48px,5vw,78px);scroll-margin-top:0}
   h2 span{color:#007b70;display:inline-block}
   h2{margin-bottom:clamp(24px,3vw,40px)}
   .compare-body{display:grid;grid-template-columns:34% minmax(0,1fr);gap:5%;align-items:start}
-  .choices{display:grid;gap:8px}
-  button{cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;padding:23px 22px;background:white;border:1px solid transparent;border-bottom:1px solid var(--line);font:inherit;color:var(--ink);transition:background .15s}
-  button:hover{background:#f2f9ff;border-radius:10px}
-  button span{display:grid;gap:4px}
-  button b{font-size:clamp(17px,1.5vw,21px);font-weight:630;letter-spacing:-.03em}
-  button small{color:var(--muted);font-size:14px;line-height:1.5}
-  button :global(svg){flex:none;color:#5c7690}
-  button[aria-pressed=true]{background:#073658;border-color:#073658;border-radius:10px;color:#fff}
-  button[aria-pressed=true] small{color:#b8e4ef}
-  button[aria-pressed=true] :global(svg){color:#89f3db}
-  article{padding:6px 0 0;max-width:700px}
-  @media(min-width:791px){.choices{position:sticky;top:calc(var(--header-h) + 25px)}}
+  .choices{display:grid;gap:12px;container-type:inline-size}
+  .choices button{
+    --highlight:#007568;--copy:#152f47;--subtle:#49667e;--wash:#e6f6f3;
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+    column-gap:clamp(10px,3.3cqi,15px);padding:clamp(15px,4.7cqi,21px) clamp(12px,4cqi,19px);
+    position:relative;border:1px solid #cfdee8;border-radius:14px;background:#fff;
+    font:inherit;text-align:left;cursor:pointer;color:var(--copy);width:100%;
+    transition:background .18s,border-color .18s,box-shadow .18s;
+  }
+  .copy{display:grid;gap:5px;line-height:1.25}
+  .owner{color:var(--highlight);font-size:clamp(11px,3.2cqi,13px);font-weight:670;letter-spacing:.006em}
+  .copy strong{font-size:clamp(16px,4.72cqi,20px);font-weight:650;letter-spacing:-.032em;text-wrap:balance}
+  .opponent{color:var(--subtle);font-size:clamp(13px,3.65cqi,15px);font-weight:510}
+  .opponent span{font-weight:480;margin-right:2px}
+  .symbol,.direction{display:grid;place-items:center;color:var(--highlight)}
+  .symbol{background:var(--wash);width:clamp(38px,12.4cqi,54px);aspect-ratio:1;border-radius:25%}
+  .symbol svg{width:75%;height:auto}
+  .secondary{opacity:.55}
+  .direction{color:var(--subtle);transition:transform .18s}
+  .choices button:hover{background:#f4fafc;border-color:#8ab6c3}
+  .choices button:hover .direction{transform:translateX(2px)}
+  .choices button[aria-pressed=true]{
+    --highlight:#8af1d8;--copy:white;--subtle:#c3dfef;--wash:#ffffff12;
+    background:#073658;border-color:#073658;box-shadow:0 5px 14px #07365814
+  }
+  button[aria-pressed=true] .direction{color:var(--highlight)}
+  .choices button:focus-visible{outline:3px solid #1979b8;outline-offset:3px}
+  @container (max-width:350px){
+    .choices button{padding:13px 11px;column-gap:9px}
+    .symbol{width:35px}
+    .direction :global(svg){width:16px}
+    .copy{gap:4px}
+    .copy strong{font-size:clamp(15px,4.7cqi,16px)}
+    .owner{font-size:12px}
+  }
+  @container (max-width:302px){
+    .choices button{grid-template-columns:auto 1fr}
+    .direction{display:none}
+    .symbol{width:31px}
+  }
+  @media(prefers-reduced-motion:reduce){.choices button,.direction{transition:none}}
+  article{padding:4px 0 0;max-width:700px}
+  @media(min-width:791px) and (min-height:550px){.choices{position:sticky;top:calc(var(--header-h) + 25px)}}
   .platforms,.platforms a{display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap}
   .platforms{border-top:1px solid var(--line);margin-top:32px;padding-top:23px;font-size:.935rem;color:var(--muted)}
   .platforms a{gap:6px;font-weight:600}
-  @media(max-width:960px){.compare-body{grid-template-columns:34% 63%;gap:3%}button{padding:18px 12px}button small{font-size:13px}}
-  @media(max-width:790px){.compare-body{grid-template-columns:minmax(0,1fr);gap:20px}.choices{gap:5px}.choices button{padding:13px 15px;border:1px solid var(--line);border-radius:8px}.choices button span{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}button :global(svg){display:none}button b{font-size:15px;line-height:1.25}button small{font-size:12px;text-align:right}.platforms{font-size:14px}}
-  @media(max-width:440px){.choices button{padding:12px}.choices button span{display:grid;grid-template-columns:1.1fr 1fr}.platforms span{width:100%}button small{font-size:11.5px}}
+  @media(max-width:960px){.compare-body{grid-template-columns:35% 62%;gap:3%}}
+  @media(max-width:790px){
+    .compare-body{grid-template-columns:minmax(0,1fr);gap:20px}
+    .choices{gap:8px}
+    .choices button{padding-block:12px;min-height:86px}
+    .copy{gap:3px}
+    .copy strong{font-size:clamp(15px,4.7cqi,18px)}
+    .symbol{max-width:43px}
+    .direction,.choices button:hover .direction{transform:rotate(90deg)}
+    .platforms{font-size:14px}
+  }
+  @media(max-width:440px){.platforms span{width:100%}}
 </style>

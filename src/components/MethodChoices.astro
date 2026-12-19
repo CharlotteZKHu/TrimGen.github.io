@@ -1,10 +1,11 @@
 ---
+import PanelScope from './PanelScope.astro';
 import Icon from './Icon.astro';
 import {legacyFile} from '../data/site';
 const topics=[
  ['Sanger sequencing','Sensitivity & accuracy'],
  ['Singleplex PCR','Multiplex detection & tube count'],
- ['Broad-panel NGS','Test scope & coverage criteria']
+ ['Broad-panel NGS','Coverage & clinical utility']
 ];
 ---
 <section id="compare" aria-labelledby="compare-title">
@@ -47,17 +48,7 @@ const topics=[
           </details>
         </article>
         <article id="method-2" aria-labelledby="choice-2" hidden>
-          <h3>Match the assay to the question</h3>
-          <p>When a study specifies a gene and a set of variants, a targeted kit focuses on those sites. Broad NGS panels survey a wider set of genes.</p>
-          <div class="policy">
-            <strong>U.S. coverage considerations</strong>
-            <p>For clinical tests, check the plan’s medical necessity criteria and prior authorization requirements for the specific test and indication.</p>
-          </div>
-          <p class="caption">TrimGen kits are for research use only. Coverage policies concern clinical testing services and do not establish reimbursement for these kits.</p>
-          <details><summary>Coverage policies and sources</summary>
-            <p>Medicare covers certain NGS tests under defined conditions. Authorization and payment depend on payer policy. Test scope alone cannot predict approval.</p>
-            <div class="links"><a href="https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=372" target="_blank" rel="noopener">CMS NCD 90.2 ↗</a><a href="https://www.uhcprovider.com/en/prior-auth-advance-notification/genetic-molecular-lab.html" target="_blank" rel="noopener">UnitedHealthcare policy ↗</a></div>
-          </details>
+          <PanelScope/>
         </article>
       </div>
     </div>
@@ -70,16 +61,24 @@ const topics=[
 <script is:inline>
   (() => {
     const root = document.querySelector('[data-methods]');
-    const choices = [...root.querySelectorAll('button')];
+    const choices = [...root.querySelectorAll('.choices button')];
     choices.forEach(btn => btn.addEventListener('click',() => {
       for (const option of choices) {
         const active = option === btn;
         option.setAttribute('aria-pressed', String(active));
         const panel = document.getElementById(option.getAttribute('aria-controls'));
         panel.hidden = !active;
-        if (!active) panel.querySelector('details').open = false;
+        if (!active) panel.querySelectorAll('details').forEach(detail => detail.open = false);
       }
     }));
+    function openNGS(){
+      if (location.hash === '#ngs') {
+        choices[2].click();
+        document.getElementById('compare').scrollIntoView({behavior:'instant'});
+      }
+    }
+    window.addEventListener('hashchange',openNGS);
+    openNGS();
   })();
 </script>
 <style>
@@ -100,7 +99,7 @@ const topics=[
   h3{font-size:clamp(23px,2.1vw,31px);letter-spacing:-.035em;margin-bottom:12px}
   article p{margin:0;line-height:1.55}
   .caption{font-size:13px;color:var(--muted)}
-  .stats,.rack,.policy{margin:20px 0 13px}
+  .stats,.rack{margin:20px 0 13px}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .stats div{display:flex;flex-direction:column;padding:16px 22px 18px;border-radius:10px;background:#eef4f9}
   .stats div:first-child{background:#e1f7f3;color:#006d60}
@@ -115,13 +114,13 @@ const topics=[
   .tubes i{width:16px;height:36px;clip-path:polygon(0 0,100% 0,100% 10%,87% 10%,87% 72%,50% 100%,13% 72%,13% 10%,0 10%);background:linear-gradient(#486d8a 12%,#c1d5e4 12% 50%,#5e88a7 50%)}
   .row+.row i{background:linear-gradient(#007062 12%,#9edfd3 12% 50%,#008377 50%)}
   @media(prefers-reduced-motion:no-preference){.tubes i{animation:appear .34s calc(var(--i,6)*.12s) both}@keyframes appear{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}}
-  .policy{background:#eaf4fc;padding:20px 22px;border-radius:10px}.policy p{margin-top:6px;font-size:.95rem}
+  @media(min-width:791px){.choices{position:sticky;top:calc(var(--header-h) + 25px)}}
   details{margin-top:14px;font-size:14px}summary{color:var(--brand);cursor:pointer;font-weight:590}
   details p{margin-top:10px}.links,.platforms,.platforms a{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
   .links{margin-top:9px;font-weight:550}.links a:hover,.platforms a:hover{text-decoration:underline}
   .platforms{border-top:1px solid var(--line);margin-top:32px;padding-top:23px;font-size:.935rem;color:var(--muted)}
   .platforms a{gap:6px;font-weight:600}
   @media(max-width:960px){.compare-body{grid-template-columns:34% 63%;gap:3%}button{padding:18px 12px}button small{font-size:13px}.stats div{padding:14px}.row{font-size:14px}.row b{font-size:17px}.tubes{gap:5px}}
-  @media(max-width:790px){.compare-body{grid-template-columns:1fr;gap:20px}.choices{gap:5px}.choices button{padding:13px 15px;border:1px solid var(--line);border-radius:8px}.choices button span{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}button :global(svg){display:none}button b{font-size:15px;line-height:1.25}button small{font-size:12px;text-align:right}.stats div{padding:12px}.stats span{font-size:14px;line-height:1.25;margin:4px 0}.stats small{font-size:11px;line-height:1.4}.platforms{font-size:14px}.rack{padding:6px 12px}.row{grid-template-columns:1.2fr 1fr .7fr;gap:6px;line-height:1.35}.row b{font-size:16px}.tubes{gap:4px}.tubes i{width:13px;height:30px}.policy{padding:16px}}
+  @media(max-width:790px){.compare-body{grid-template-columns:1fr;gap:20px}.choices{gap:5px}.choices button{padding:13px 15px;border:1px solid var(--line);border-radius:8px}.choices button span{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}button :global(svg){display:none}button b{font-size:15px;line-height:1.25}button small{font-size:12px;text-align:right}.stats div{padding:12px}.stats span{font-size:14px;line-height:1.25;margin:4px 0}.stats small{font-size:11px;line-height:1.4}.platforms{font-size:14px}.rack{padding:6px 12px}.row{grid-template-columns:1.2fr 1fr .7fr;gap:6px;line-height:1.35}.row b{font-size:16px}.tubes{gap:4px}.tubes i{width:13px;height:30px}}
   @media(max-width:440px){.choices button{padding:12px}.choices button span{display:grid;grid-template-columns:1.1fr 1fr}.platforms span{width:100%}button small{font-size:11.5px}.stats b{font-size:28px}.tubes{gap:2px}.tubes i{width:11px}.row b{font-size:14px}.row{font-size:13px}}
 </style>

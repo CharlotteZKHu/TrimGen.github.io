@@ -1,0 +1,108 @@
+---
+const refs = {
+  'XiFin · 2026 report':'https://www.xifin.com/news-and-events/press-release/diagnostic-lab-claim-denials-jumped-40-in-2025-new-xifin-research-report-finds/',
+  'ASCO 2026 · Abstract 11194':'https://ascopubs.org/doi/10.1200/JCO.2026.44.16_suppl.11194',
+  'Medicare.gov':'https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/your-coverage-options/compare-original-medicare-medicare-advantage',
+  'CMS · NCD 90.2':'https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=372',
+  'BCBSIL · Medicare Advantage, p. 31':'https://www.bcbsil.com/docs/provider/il/claims/um/2026-ma-pa-codelist.pdf#page=31',
+  'CareFirst BCBS · In-network authorization':'https://provider.carefirst.com/providers/medical/in-network-precertification-preauthorization.page',
+  'Carelon · Somatic tumor testing':'https://guidelines.carelonmedicalbenefitsmanagement.com/somatic-tumor-testing-2026-11-15/',
+  'ASCO · Somatic testing':'https://ascopubs.org/doi/full/10.1200/JCO.21.02767',
+  'NCI · Biomarker testing':'https://www.cancer.gov/about-cancer/treatment/types/biomarker-testing-cancer-treatment',
+  'FDA · Example assay limitations':'https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240040D.pdf#page=4'
+};
+const groups: {title:string; notes:[string,string][]; sources:(keyof typeof refs)[]}[]=[
+  {title:'Which plans require prior authorization?',notes:[
+    ['Original Medicare','Most services do not require prior authorization. NCD 90.2 sets coverage criteria for cancer NGS, including clinical indication and prior testing. Local coverage rules may also apply.'],
+    ['Medicare Advantage','Plan rules vary. Blue Cross and Blue Shield of Illinois lists both a broad molecular panel (81455) and a BRAF analysis (81210) in its 2026 authorization list. Both entries call for medical necessity documentation.'],
+    ['CareFirst BlueCross BlueShield','Its in-network guidance requires authorization for molecular genetic tests subject to plan criteria. Verify the member’s benefits and the specific test before ordering.']
+  ],sources:['Medicare.gov','CMS · NCD 90.2','BCBSIL · Medicare Advantage, p. 31','CareFirst BCBS · In-network authorization']},
+  {title:'What do recent oncology data show?',notes:[
+    ['7,271 patients with unreimbursed NGS tests','A 2026 ASCO meeting abstract examined tests from September through December 2025. More than 90% of testing concerned hematologic malignancies. Some results helped guide treatment.'],
+    ['Why there is no denial rate','The study selected patients with unpaid tests. The total number of submitted claims was unavailable. An unpaid test does not establish a final insurer denial.']
+  ],sources:['ASCO 2026 · Abstract 11194']},
+  {title:'When does broader testing add value?',notes:[
+    ['Multiple relevant biomarkers','ASCO supports multigene testing in advanced cancer when several approved therapies depend on different biomarkers. A narrow assay can miss relevant alterations.'],
+    ['Clinical utility and repeat testing','The clinical value of a finding depends on the tumor type, indication and available therapies. Carelon’s review criteria address the scope of testing and whether a repeat test could change management.'],
+  ],sources:['ASCO · Somatic testing','Carelon · Somatic tumor testing']},
+  {title:'How should labs interpret a VUS or a negative result?',notes:[
+    ['Variants of uncertain significance (VUS)','A VUS is a detected change whose clinical significance remains unclear. It does not by itself establish eligibility for a targeted therapy.'],
+    ['Interpreting a negative result','“No variant detected” applies to the sites tested and the assay’s detection limits. Both focused assays and broad panels can miss alterations outside their scope or below their detection threshold.']
+  ],sources:['NCI · Biomarker testing','FDA · Example assay limitations']}
+];
+---
+<div class="scope">
+  <h3>A focused assay for a defined question</h3>
+  <p>Studying BRAF V600? TrimGen’s GP02-EK screens five predefined variants. Broad-panel NGS can reveal changes across many genes, including variants of uncertain significance.</p>
+  <div class="evidence">
+    <div class="source"><span>U.S. laboratory claims</span><a target="_blank" rel="noopener" href={refs['XiFin · 2026 report']}>XiFin · 2026 report ↗</a></div>
+    <h4>Share of genetic and molecular test claim denials linked to prior authorization</h4>
+    <figure aria-label="Prior authorization as a share of denied genetic and molecular test claims in XiFin’s data">
+      {[[2021,13.1],[2025,27.6]].map(([year,value])=><div class="bar">
+        <span>{year}</span>
+        <div class="track"><i style={'width:'+value+'%'}></i></div>
+        <strong>{value}%</strong>
+      </div>)}
+      <figcaption>Each full bar represents all denied genetic and molecular claims that year. These percentages do not measure how often cancer NGS claims were denied.</figcaption>
+    </figure>
+  </div>
+  <p class="ruo">These policies concern U.S. clinical testing services. TrimGen kits are for research use only. No reimbursement advantage has been established.</p>
+  <div class="faq">
+    {groups.map(group=><details name="scope-evidence">
+      <summary>{group.title}<span aria-hidden="true"></span></summary>
+      <div class="notes">
+        {group.notes.map(([title,note])=><div><strong>{title}</strong><p>{note}</p></div>)}
+        <div class="sources">{group.sources.map(label=><a href={refs[label]} target="_blank" rel="noopener">{label} ↗</a>)}</div>
+      </div>
+    </details>)}
+  </div>
+</div>
+<style>
+  .scope{color:var(--ink-2);font-size:1rem}
+  h3{font-size:clamp(23px,2.1vw,31px);letter-spacing:-.035em;margin-bottom:12px}
+  p{margin:0;line-height:1.55}
+  .evidence{margin:20px 0 12px;border-radius:13px;background:linear-gradient(118deg,#eef6ff,#ecf8f7);padding:20px 24px 18px}
+  .source,.sources{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+  .source span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#006b64}
+  a{font-size:13px;font-weight:550}
+  a:hover{text-decoration:underline;text-underline-offset:3px}
+  h4{margin:12px 0 14px;font-size:clamp(17px,1.4vw,20px);letter-spacing:-.025em;font-weight:620;line-height:1.33;text-wrap:pretty}
+  figure{margin:0}
+  .bar{display:grid;grid-template-columns:45px 1fr 66px;gap:12px;align-items:center;margin-top:6px;font-variant-numeric:tabular-nums}
+  .bar span{font-size:14px;font-weight:560}
+  .bar strong{text-align:right;font-size:19px;letter-spacing:-.03em;color:#47637f;font-weight:650}
+  .bar+.bar strong{color:#00685c}
+  .track{height:13px;background:#d5e4ea;border-radius:4px;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:4px;background:#68879f;transform-origin:left}
+  .bar+.bar i{background:#008578}
+  @media(prefers-reduced-motion:no-preference){
+    .track i{animation:fill .7s cubic-bezier(.17,.78,.35,1) both}
+    .bar+.bar i{animation-delay:.15s}
+    @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+  figcaption,.ruo{font-size:13px;color:#445e72;line-height:1.5}
+  figcaption{margin-top:12px}
+  .faq{margin-top:17px;border-top:1px solid var(--line)}
+  details{border-bottom:1px solid var(--line)}
+  summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;padding:14px 2px;line-height:1.4;color:#0c385e;letter-spacing:-.01em;font-size:15px;font-weight:610}
+  summary::-webkit-details-marker{display:none}
+  summary span{position:relative;display:block;width:14px;height:14px;flex:none}
+  summary span:before,summary span:after{position:absolute;top:6px;left:0;width:14px;height:2px;background:currentColor;content:''}
+  summary span:after{transform:rotate(90deg)}
+  details[open] summary span:after{display:none}
+  summary:hover,details[open] summary{color:var(--brand)}
+  .notes{font-size:14px;display:grid;gap:14px;padding:3px 2px 20px}
+  .notes strong{display:block;font-weight:640;color:var(--ink);margin-bottom:3px}
+  .sources{justify-content:flex-start}
+  @media(max-width:580px){
+    .evidence{padding:15px;margin-top:15px}
+    .source span{font-size:10px;letter-spacing:.06em}
+    .source a{font-size:11px}
+    h4{margin:10px 0}
+    .bar{grid-template-columns:39px 1fr 55px;gap:6px}
+    .bar strong{font-size:17px}
+    .scope{font-size:15px}
+    figcaption,.ruo{font-size:12px}
+    summary{font-size:14px}
+  }
+</style>

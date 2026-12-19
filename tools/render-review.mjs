@@ -3,11 +3,11 @@ import sharp from 'sharp';
 import {graphic} from '../src/illustrations/kras.js';
 const frames=process.argv.includes('--full');
 for(const kind of ['sample','tubes']){
- const sample=kind==='sample',ht=sample?388:426,H=ht+192;
+ const sample=kind==='sample',ht=sample?628:610,H=ht+192;
  const folder='frames/'+kind;
  fs.mkdirSync(folder,{recursive:true});
- const heading=sample?'Why sampling location matters.':'Five variants. One detection tube.';
- const note=sample?['A sample with fewer tumor cells may have a weaker variant signal.','Cell proportions are illustrative and do not measure allele frequency.']:['Colors show variant coverage. The comparison assumes one tube per target.','Detection only. Controls and other steps are excluded.'];
+ const heading=sample?'Limited sample. More answers.':'Five variants. One detection tube.';
+ const note=sample?['Simulated traces on independent scales. Arrows mark the variant.','Tumor cell fraction and variant allele fraction are distinct measures.']:['Colors show variant coverage. Each singleplex test covers one target.','Equal inputs are hypothetical. Tube counts alone cannot predict DNA use.'];
  for(const i of frames?Array.from({length:65},(_,i)=>i):[0,32,64]){
  const scene=graphic(kind,i/15).replace('<svg ', '<svg x="22" y="101" ');
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="764" height="${H}" font-family="Arial,sans-serif">

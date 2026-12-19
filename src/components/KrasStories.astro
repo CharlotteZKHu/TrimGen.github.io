@@ -8,16 +8,16 @@ const biopsy=kind==='sample';
 <div class="story">
   {biopsy ? <>
     <h3>When tumor cells are scarce</h3>
-    <p>A needle biopsy can capture different proportions of tumor and non-tumor cells. When few cells carry a KRAS variant, its signal can be hard to detect by conventional Sanger sequencing.</p>
+    <p>Move the needle from the tumor center toward the edge. As fewer tumor cells enter this sample, the KRAS variant peak fades into the Sanger background. Selective signal enrichment keeps the STA™ peak visible in this example.</p>
   </> : <>
     <h3>Five variants. One detection tube.</h3>
-    <p>A small biopsy or tissue section may yield little DNA. Separate tests can use up limited material. TrimGen GP06 screens five KRAS codon 61 variants together.</p>
+    <p>What else could you test with the same biopsy? GP06 screens five KRAS codon 61 variants in one detection tube. A singleplex design would split the work across five separate reactions.</p>
   </>}
   <figure data-scene={kind}>
-    <div class="cap"><span>{biopsy?'KRAS  ·  Sample composition':'KRAS codon 61  ·  GP06'}</span><button type="button" data-replay aria-label={biopsy?'Replay biopsy illustration':'Replay tube comparison'}>↻ Replay</button></div>
+    <div class="cap"><span>{biopsy?'KRAS  ·  Sampling position':'KRAS codon 61  ·  GP06'}</span><button type="button" data-replay aria-label={biopsy?'Replay biopsy illustration':'Replay tube comparison'}>↻ Replay</button></div>
     <div class="drawing" set:html={graphic(kind,4.3)}/>
     {biopsy && <label class="slider"><span>Tumor center</span><input type="range" min="0" max="100" value="100" aria-label="Illustrative sampling position from tumor center to edge"/><span>Tumor edge</span></label>}
-    <figcaption>{biopsy?'Sampling illustration only. Tumor cell percentage and variant allele fraction (VAF) are distinct measures.':'Two alternative formats for one specimen. Colors represent targets, not findings in a patient. Each label shows the amino acid change and resulting codon.'}</figcaption>
+    <figcaption>{biopsy?'Arrows mark the variant. These simulated traces use independent scales. Tumor cell fraction differs from variant allele fraction (VAF).':'Colors identify the five targets. Filled drops show material left in a hypothetical equal-input comparison. Actual DNA use cannot be inferred from detection tube counts.'}</figcaption>
   </figure>
   {biopsy ? <>
     <h4>Reported KRAS detection levels</h4>
@@ -30,17 +30,18 @@ const biopsy=kind==='sample';
     <details>
       <summary>Accuracy, detection limits and sources</summary>
       <p>Sanger sequencing is a long-standing reference method. STA™ uses targeted primer extension and fragment analysis on a capillary sequencer. The figures above do not establish higher accuracy or a 95% limit of detection for each variant.</p>
-      <p>Tumor content, the fraction of tumor cells carrying the variant and gene copy number can all affect VAF. The schematic shows two possible sampling locations, without predicting a test result.</p>
+      <p>Tumor content, the fraction of tumor cells carrying the variant and gene copy number can all affect VAF. The animation illustrates one possible pattern. The traces are simulated independently of the reported percentages and do not predict a test result.</p>
       <div class="links">
         <a href="https://www.trimgen.com/products/kras-mutation-detection-reagent-kit" target="_blank" rel="noopener">TrimGen KRAS data ↗</a>
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3741083/" target="_blank" rel="noopener">Sanger sensitivity ↗</a>
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5680209/" target="_blank" rel="noopener">Low variant fractions ↗</a>
+        <a href="https://www.trimgen.com/node/337" target="_blank" rel="noopener">TrimGen signal examples ↗</a>
         <a href="/technology/sta">STA™ technology →</a>
       </div>
     </details>
     <button type="button" class="next" data-next-case>See how one specimen can cover five variants →</button>
   </> : <>
-    <p class="info"><b>Preserve options for follow-up testing.</b> Multiplex detection can reduce the need to split limited material. How much DNA remains depends on each assay’s input requirements.</p>
+    <p class="info"><b>Preserve options for follow-up testing.</b> Reducing the need to split a limited specimen may leave material for additional tests. The amount available depends on DNA recovery, amplification and assay input requirements.</p>
     <div class="batch" data-batch>
       <div class="cap">
         <h4>Patient samples</h4>
@@ -48,19 +49,27 @@ const biopsy=kind==='sample';
           {[1,10,24].map(n=><button type="button" data-n={n} aria-pressed={n===10?'true':'false'}>{n}</button>)}
         </div>
       </div>
+      <div class="price">
+        <label for="unit-price">Price per empty tube (USD)</label>
+        <div><input id="unit-price" type="number" min="0" step="any" placeholder="USD" inputmode="decimal" data-price value="0.064"/><button type="button" data-reset aria-label="Reset price to $0.064">Reset</button></div>
+      </div>
       <div class="racks">
         {['Singleplex model','GP06 multiplex'].map((name,i)=><div><span>{name}</span><strong data-total>{i?'10 tubes':'50 tubes'}</strong>
           <div class="mini" aria-hidden="true"></div></div>)}
       </div>
       <div class="saving" aria-live="polite" aria-atomic="true">
-        <b data-saved>40 fewer detection tubes</b><span data-cost></span>
+        <b data-saved>40 fewer detection tubes</b><span data-cost>$2.56 less in tube costs</span>
+        <small data-breakdown>Singleplex model $3.20  ·  GP06 $0.64</small>
       </div>
       <p class="fine">Model assumes one specimen per patient and one separate detection tube per target for singleplex PCR. Excludes controls, replicates and other workflow steps.</p>
       <details>
-        <summary>Estimate tube costs for your lab</summary>
-        <label class="price">Price per empty tube (USD)<input type="number" min="0" step="any" placeholder="USD" inputmode="decimal" data-price/></label>
-        <p data-breakdown aria-live="polite">Enter your lab’s price to compare costs.</p>
-        <p class="fine">Assumes the same unit price for both formats. This estimate excludes reagents, labor and instrument costs. It does not predict total testing costs.</p>
+        <summary>Price sources and assumptions</summary>
+        <p>The default of $0.064 per tube is the rounded mean of two U.S. list prices for 1,000 individual 0.2 mL flat-cap PCR tubes. Enter your own purchase price above.</p>
+        <div class="links">
+          <a href="https://www.rpicorp.com/products/laboratory-equipment/micro-tubes/ultraflux-pcr-tube-0-2ml-1000-cs.html" target="_blank" rel="noopener">RPI · $62.15 per 1,000 ↗</a>
+          <a href="https://www.stellarscientific.com/seemore-0-2ml-optically-clear-pcr-tube-with-frosted-flat-cap-rnase-and-dnase-free-1000-cs/" target="_blank" rel="noopener">Stellar Scientific · $66.00 per 1,000 ↗</a>
+        </div>
+        <p class="fine">This example uses the same empty tube price for both formats. Purchase prices vary. It excludes reagents, labor, equipment, shipping and taxes.</p>
       </details>
     </div>
     <details>
@@ -112,7 +121,11 @@ const biopsy=kind==='sample';
   .mini :global(span){display:flex;gap:2px}
   .mini :global(i){width:6px;height:17px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 14%,85% 14%,85% 73%,50% 100%,15% 73%,15% 14%,0 14%)}
   .saving{margin-bottom:7px;color:#00685c;font-size:17px;letter-spacing:-.022em;gap:5px}.saving b{font-weight:650}
-  .price{margin-top:12px;justify-content:flex-start}
-  .price input{max-width:104px;font:inherit;padding:6px 10px;border:1px solid #9db7cb;border-radius:6px;color:var(--ink);background:white}
-  @media(max-width:600px){.story{font-size:15px}figure{margin:16px 0}.drawing{padding:7px 0 0}figure .cap{padding:9px 14px;font-size:12px}.cap [data-replay]{font-size:12px}.slider{padding:4px 13px;gap:8px;font-size:12px}figcaption{font-size:11.5px;padding:9px 13px 14px}.levels,.racks{gap:7px}.levels>div,.racks>div{padding:11px}.levels small{font-size:11px}.levels span,.racks span{font-size:13px}.fine{font-size:12px}.picker button{min-width:34px;padding:5px 10px}.batch h4{font-size:16px}.mini{gap:6px}.mini :global(i){width:4px;height:13px}.mini :global(span){gap:1px}}
+  .price{margin-top:14px;font-size:15px;gap:6px 12px}
+  .price div{display:flex;align-items:center;gap:10px}
+  .price button{font-size:14px;padding:7px 2px}
+  .price button:hover{text-decoration:underline}
+  .saving small{flex-basis:100%;font-size:14px;letter-spacing:normal;color:var(--muted);margin-bottom:4px}
+  .price input{max-width:104px;font:inherit;font-size:16px;padding:6px 10px;border:1px solid #9db7cb;border-radius:6px;color:var(--ink);background:white}
+  @media(max-width:600px){.price{font-size:13px}.price input{max-width:84px}.price div{gap:6px}.story{font-size:15px}figure{margin:16px 0}.drawing{padding:7px 0 0}figure .cap{padding:9px 14px;font-size:12px}.cap [data-replay]{font-size:12px}.slider{padding:4px 13px;gap:8px;font-size:12px}figcaption{font-size:11.5px;padding:9px 13px 14px}.levels,.racks{gap:7px}.levels>div,.racks>div{padding:11px}.levels small{font-size:11px}.levels span,.racks span{font-size:13px}.fine{font-size:12px}.picker button{min-width:34px;padding:5px 10px}.batch h4{font-size:16px}.mini{gap:6px}.mini :global(i){width:4px;height:13px}.mini :global(span){gap:1px}}
 </style>

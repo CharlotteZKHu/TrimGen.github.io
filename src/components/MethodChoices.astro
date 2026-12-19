@@ -13,8 +13,8 @@ const topics=[
 ---
 <section id="compare" aria-labelledby="compare-title">
   <div class="container">
-    <p class="eyebrow">Assay technology</p>
-    <h2 id="compare-title">How do targeted kits compare?</h2>
+    <p class="eyebrow">Method comparison</p>
+    <h2 id="compare-title">Limited sample. <span>More answers.</span></h2>
     <div class="compare-body" data-methods>
       <div class="choices" role="group" aria-label="Choose a comparison">
         {topics.map(([label,focus],i)=>
@@ -73,6 +73,7 @@ const topics=[
 <script is:inline set:html={inlineStories}></script>
 <style>
   #compare{padding-block:clamp(48px,5vw,78px);scroll-margin-top:0}
+  h2 span{color:#007b70;display:inline-block}
   h2{margin-bottom:clamp(24px,3vw,40px)}
   .compare-body{display:grid;grid-template-columns:34% minmax(0,1fr);gap:5%;align-items:start}
   .choices{display:grid;gap:8px}

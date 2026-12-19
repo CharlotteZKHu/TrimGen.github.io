@@ -34,6 +34,62 @@ function tissueField(){
  s+=cell(145,363,true,30,1.22)+label(164,370,'Tumor cells',20,'#ffd2d6',500,'start')+cell(403,363,false,15,1.22)+label(422,370,'Non-tumor cells',20,'#c1e7ff',500,'start');
  return s;
 }
+// Illustrative traces. Both use the visual progress of the needle, with
+// independent vertical scales. No clinical conversions or cutoffs are modeled.
+function traces(p){
+ const coral='#ff909d',blue='#80cfff',base=564;
+ let s=label(360,406,'SIMULATED READOUTS',16,'#b5cfdf',650);
+ for(const sta of [false,true]){
+   const x=sta?368:12,mid=x+170,alt=sta?x+115:mid;
+   const strength=sta?81-24*p:46*(1-p**1.55)+1.3;
+   s+=`<rect x="${x}" y="420" width="340" height="195" rx="15" stroke="${sta?'#3d877f':'#44627a'}" fill="#071d31"/>
+   <rect x="${alt-18}" y="464" width="36" height="106" rx="7" fill="#ff929d" opacity=".10"/>
+   <path d="M${x+17} ${base}h306" stroke="#547287"/>`;
+   s+=label(mid,449,sta?'TrimGen STA™':'Sanger sequencing',23,sta?'#84f4d6':'#f0f6ff',600);
+   const curve=(color,peaks,noise,seed,width=2.2)=>{
+     let d='';
+     for(let i=0;i<=306;i+=1.5){
+       const j=i+seed;
+       let v=noise*(1.2+.48*Math.sin(j*1.16)+.34*Math.cos(j*.67)+.29*Math.sin(j*2.49));
+       for(const [at,h,w] of peaks)v+=h*Math.exp(-.5*((i+17-at)/w)**2);
+       d+=(i?'L':'M')+(x+17+i)+' '+round(base-v);
+     }
+     return `<path d="${d}" stroke="${color}" fill="none" stroke-linejoin="round" stroke-width="${width}"/>`;
+   };
+   if(sta){
+     s+=curve(blue,[[222,68,4.3]],.85,16);
+     s+=curve(coral,[[115,strength,4.2]],1,8,3.2);
+   }else{
+     s+=curve('#72e6c3',[[44,76,9.6],[212,71,10.5]],1.7,2);
+     s+=curve('#c3b1ff',[[87,87,9.7],[295,75,9.8]],1.6,4);
+     s+=curve(blue,[[170,66+p*25,9.6],[254,80,9.8]],1.8,6);
+     s+=curve(coral,[[128,81,9.4],[170,strength,8.9]],1.9,12,2.8);
+   }
+   // Indicator follows the minor peak, even when the peak blends into noise.
+   s+=`<path transform="translate(${alt} ${round(base-strength-9)})" d="M-7 -10H7L0 0Z" fill="${coral}"/>`;
+   s+=label(mid,599,sta||p<.65?'Distinct variant peak':p<.91?'Fading variant peak':'Near background',21,sta?'#80f2d6':'#ffbec6',600);
+ }
+ return s;
+}
+// Counterfactual equal portions for discussion only. No volume or DNA mass
+// is inferred from the GP06 tube count.
+function reserve(time){
+ let s='<path d="M26 428H694" stroke="#3c5c70"/>';
+ s+=label(360,461,'Specimen left for follow-up testing',24,'#ebf8ff',600);
+ s+=label(360,489,'Five equal portions · one per test in this example',18,'#bcd5e4');
+ for(const multi of [false,true]){
+   const x=multi?549:177;
+   let remaining=5;
+   for(let i=0;i<5;i++){
+     const used=multi?(i===0?ease((time-2.32)/.67):0):ease((time-.53-.185*i)/.48);
+     if(used>=.5)remaining--;
+     const dx=x+50*(i-2);
+     s+=`<g transform="translate(${dx} 531)"><path d="M0-22C-3-14-16-3-16 5A16 16 0 1 0 16 5C16-3 3-14 0-22Z" stroke="${used>.5?'#67869e':'#9dffeb'}" fill="#58e7c9" fill-opacity="${round((1-used)*.86)}" stroke-width="2"/><path d="M-10 4Q-11 11-5 14" stroke="white" stroke-opacity="${round(.75*(1-used))}" stroke-width="3" stroke-linecap="round" fill="none"/></g>`;
+   }
+   s+=label(x,589,remaining?remaining+(remaining===1?' portion left':' portions left'):'No portions left',23,multi?'#80f3da':'#dbe9f6',600);
+ }
+ return s;
+}
 function biopsyLayer(time){
  const p=ease((time-1.55)/2.45),a=14-23*p,rad=a*Math.PI/180;
  let s=`<g transform="translate(179 177) rotate(${round(a)} -172 -36) translate(0 -36)">
@@ -52,7 +108,7 @@ function biopsyLayer(time){
  }
  s+=label(533,226,n>12?'More tumor cells':n>6?'Mixed cell population':'Fewer tumor cells',27,n>12?'#ffb6bd':n>6?'#fff':'#86f5df',650);
  s+=label(533,263,n>12?'Higher tumor content':n>6?'Sampling site changes':'More non-tumor DNA can',19,'#c3ddeb')+label(533,288,n>12?'in this sample':n>6?'the mix of cells':'dilute the variant signal',19,'#c3ddeb');
- return s;
+ return s+traces(p);
 }
 function tube(x,y,size,c,weight){
  return `<g transform="translate(${x} ${y}) scale(${size})" stroke="none">
@@ -104,10 +160,10 @@ function tubeLayer(time){
  if(t>0)dots+=point(x,y,9,c,.18)+`<circle cx="${round(x)}" cy="${round(y)}" r="4.7" fill="${c}" stroke="white" stroke-width=".8"/>`;
  }
  }
- return s+dots;
+ return s+dots+reserve(time);
 }
 function graphic(kind,t){
- const isSample=kind==='sample',h=isSample?388:426;
- return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 ${h}" width="720" height="${h}" font-family="Arial,sans-serif" role="img" aria-label="${isSample?'A biopsy closer to the edge of a tumor can contain fewer tumor cells than a central sample.':'One specimen compared across two alternative formats. Five separate detection tubes or one GP06 detection tube. Colored dots represent targets.'}">${isSample?tissueField():tubeBase()}<g data-movable="">${isSample?biopsyLayer(t):tubeLayer(t)}</g></svg>`;
+ const isSample=kind==='sample',h=isSample?628:610;
+ return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 ${h}" width="720" height="${h}" font-family="Arial,sans-serif" role="img" aria-label="${isSample?'A biopsy closer to the edge of a tumor can contain fewer tumor cells than a central sample. As the needle moves outward, the simulated Sanger variant peak fades into background while the STA peak remains distinct.':'One specimen compared across two alternative formats. Five separate detection tubes or one GP06 detection tube. Colored dots represent targets. In an illustrative equal-input example, four of five portions remain after the multiplex test.'}">${isSample?tissueField():tubeBase()}<g data-movable="">${isSample?biopsyLayer(t):tubeLayer(t)}</g></svg>`;
 }
 export {graphic,biopsyLayer,tubeLayer};

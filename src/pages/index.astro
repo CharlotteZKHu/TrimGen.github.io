@@ -1,310 +1,121 @@
 ---
+import {Image} from 'astro:assets';
+import lab from '../assets/lab.png';
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import StatBand from '../components/StatBand.astro';
-import HeroTrace from '../components/viz/HeroTrace.astro';
-import MiniViz from '../components/viz/MiniViz.astro';
-import SensitivityExplorer from '../components/viz/SensitivityExplorer.astro';
-import { categories, productsIn, type Category } from '../data/products';
-import { legacyFile } from '../data/site';
-
-const areas: { key: Category; icon: string; href: string }[] = [
-  { key: 'oncology', icon: 'target', href: '/products?area=oncology' },
-  { key: 'hematology', icon: 'blood', href: '/products?area=hematology' },
-  { key: 'pharmacogenetics', icon: 'pill', href: '/products?area=pharmacogenetics' },
-  { key: 'sample-prep', icon: 'sample', href: '/products?area=sample-prep' },
-  { key: 'pathogen', icon: 'virus', href: '/products/pathogen-detection' },
-  { key: 'controls', icon: 'layers', href: '/products?area=controls' },
+import AreaIcon from '../components/AreaIcon.astro';
+import Compare from '../components/Compare.astro';
+import {type Category,productBySlug} from '../data/products';
+const areas: [Category,string,string,string][] = [
+ ['oncology','Solid tumor assays','KRAS, NRAS, BRAF, EGFR, PIK3CA','#0066bd'],
+ ['hematology','Hematology assays','JAK2, CALR, MPL, FLT3, MYD88 and more','#a33862'],
+ ['pharmacogenetics','Pharmacogenetics','CYP2C19, CYP2D6, CYP2C9, VKORC1','#007d76'],
+ ['sample-prep','Sample preparation','DNA and RNA extraction kits','#007d91'],
+ ['controls','Core reagents & controls','STA™ reagents and TrueCopy™ controls','#6150ac'],
+ ['pathogen','Pathogen detection','Viral and bacterial targets by real-time PCR','#1e5bb8'],
 ];
-
-const techs = [
-  {
-    kind: 'sta' as const,
-    name: 'STA™',
-    full: 'Shifted Termination Assay',
-    text: 'Patented primer-extension chemistry that enriches the mutation signal 20–40× and reads it on a standard capillary sequencer. Multiplex, sequencing-like accuracy, 1–2% sensitivity.',
-    href: '/technology/sta',
-    facts: ['1–2% sensitivity', '3 hours', 'Multiplex'],
-  },
-  {
-    kind: 'eq' as const,
-    name: 'eQ-PCR™',
-    full: 'Enhanced real-time PCR',
-    text: 'Special chemistry amplifies the fluorescent signal of conventional real-time PCR, so results arrive about 10 cycles earlier and as few as two target copies are detected.',
-    href: '/technology/eq-pcr',
-    facts: ['2 copies / reaction', '1–1.5 hours', 'Closed tube'],
-  },
-  {
-    kind: 'waxfree' as const,
-    name: 'WaxFree™',
-    full: 'FFPE nucleic-acid extraction',
-    text: 'A non-binding, non-elution method that keeps the short, fragile DNA and RNA other kits wash away — with non-toxic deparaffinization instead of xylene.',
-    href: '/technology/waxfree',
-    facts: ['5–10× yield', '1 hour', 'Xylene-free'],
-  },
-];
-
-const heme = [
-  ['MYD88', 'L265P'],
-  ['CALR', 'Exon 9 L367fs*46, K385fs*47'],
-  ['JAK2', 'Exon 12 deletions'],
-  ['JAK2', 'V617F'],
-  ['MPL', 'W515L / K / R / A / S'],
-  ['FLT3', 'ITD'],
-  ['FLT3', 'TKD D835 / I836'],
-  ['NPM1', 'Insertions / deletions'],
-  ['IDH1 / IDH2', 'Mutations'],
-];
-
-const compare = [
-  { vs: 'vs. PCR', head: 'More mutations per test', text: 'STA™’s multiplex capability tests more mutations in a single test.' },
-  { vs: 'vs. Sanger sequencing', head: 'Finds low-level mutations', text: 'Sequencing struggles to read mutations below ~15%. STA™ enriches the signal and detects 1–2%.' },
-  { vs: 'vs. NGS', head: '3 hours, at a fraction of the cost', text: 'Results in 3 hours on your existing sequencer, at a fraction of the cost of NGS.' },
-];
+const popular = [['KRAS','kras'],['BRAF','braf'],['EGFR','egfr'],['JAK2','hematologic-assays'],['CALR','calr'],['MYD88','myd88']];
+const tech = [['STA™','Primer extension and capillary electrophoresis','sta'],['eQ-PCR™','Real-time PCR detection','eq-pcr'],['WaxFree™','FFPE nucleic acid extraction','waxfree']];
 ---
 <Base title="Home">
-  <PageHero
-    eyebrow="Genetic diagnostics since 1999"
-    title="Accurate, sensitive genetic testing — <span class='grad'>on the instruments you already have.</span>"
-    lead="TrimGen’s <strong>STA™</strong> technology detects 1–2% mutations with results in 3 hours on your existing capillary sequencer. <strong>eQ-PCR™</strong> works on any real-time PCR instrument, and <strong>WaxFree™</strong> gets more DNA and RNA out of FFPE and FNA samples."
-    split
-  >
-    <div class="btn-row">
-      <a class="btn btn-light" href="/products">Explore products <Icon name="arrow" /></a>
-      <a class="btn btn-outline-light" href="/technology/sta">How STA™ works</a>
-    </div>
-    <ul class="hero-points">
-      <li><Icon name="check" size={16} /> FFPE & FNA ready</li>
-      <li><Icon name="check" size={16} /> Multiplex in one tube</li>
-      <li><Icon name="check" size={16} /> Used worldwide since 2004</li>
-    </ul>
-    <div slot="visual" class="hero-viz"><HeroTrace /></div>
-  </PageHero>
-
-  <div class="container stats-wrap">
-    <StatBand
-      stats={[
-        { value: '1–2%', label: 'mutant allele detected in a wild-type background' },
-        { value: '~3 h', label: 'from DNA to result with STA™' },
-        { value: '20–40×', label: 'enzymatic mutation-signal enrichment' },
-        { value: '26', label: 'countries served through distributors' },
-      ]}
-    />
-  </div>
-
-  <!-- Product areas -->
-  <section class="section">
+  <section class="intro">
+    <Image src={lab} alt="" loading="eager" fetchpriority="high" quality={86} format="webp" />
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Products</p>
-        <h2>One platform for oncology, hematology and pharmacogenetics.</h2>
-        <p class="lead">Ready-to-run kits, universal core reagents, mutation controls and sample-prep chemistry, all designed to work together.</p>
+      <h1>Targeted molecular<br/><span>testing kits &amp; reagents</span></h1>
+      <p>Explore multiplex assays for low-frequency variant detection, genotyping kits, and DNA and RNA extraction reagents.</p>
+      <form method="get" action="/products" role="search">
+        <Icon name="search" size={23}/>
+        <input type="search" name="q" aria-label="Search products by gene, variant or catalog number" placeholder="Gene, variant or catalog no." autocomplete="off"/>
+        <button class="btn btn-primary" type="submit">Search <Icon name="arrow"/></button>
+      </form>
+      <div class="quick"><strong>Find an assay</strong>{popular.map(([gene,slug])=><a href={`/products/${slug}`}>{gene}</a>)}</div>
+    </div>
+  </section>
+  <section class="browse container" aria-labelledby="applications">
+    <div class="row-head">
+      <h2 id="applications">Products by application</h2>
+      <a href="/products" class="link-arrow">View all products <Icon name="arrow"/></a>
+    </div>
+    <div class="grid grid-3">
+      {areas.map(([area,name,desc,color])=><a class="area" style={`--tone:${color}`} href={`/products?area=${area}`}>
+        <AreaIcon area={area}/>
+        <span><strong>{name}</strong><small>{desc}</small></span>
+        <Icon name="arrow" size={19}/>
+      </a>)}
+    </div>
+  </section>
+  <section class="focus">
+    <div class="container spot">
+      <div>
+        <p class="eyebrow">Featured product family</p>
+        <h2>Multiplex KRAS<br/>variant detection</h2>
+        <p class="lead">Choose a Mutector™ kit by target codon. For codon 61, GP06 distinguishes five nucleotide variants in a single detection tube.</p>
+        <p class="muted">Analyze fragments on compatible Applied Biosystems® 3100, 3130, 3500 or 3700 Series Genetic Analyzers.</p>
+        <a href="/products/kras" class="btn btn-primary">Explore KRAS kits <Icon name="arrow"/></a>
       </div>
-      <div class="grid grid-3 areas">
-        {areas.map((a, i) => {
-          const c = categories[a.key];
-          const items = productsIn(a.key);
-          return (
-            <a class="card area reveal" href={a.href} style={`--c:${c.color};transition-delay:${i * 60}ms`}>
-              <span class="area-icon"><Icon name={a.icon} size={22} /></span>
-              <h3>{c.label}</h3>
-              <p>{c.blurb}</p>
-              <div class="area-foot">
-                <span class="genes">{items.map((p) => p.short).slice(0, 4).join(' · ')}</span>
-                <Icon name="arrow" size={18} />
-              </div>
-            </a>
-          );
-        })}
+      <div class="kit-list">
+        <div class="list-head"><strong>Catalog no.</strong><strong>Target coverage</strong></div>
+        {productBySlug.kras.order.map(item=><a href="/products/kras#ordering"><b>{item.cat}</b><span>{item.targets}</span><Icon name="arrow" size={17}/></a>)}
+        <div class="note"><Icon name="info" size={18}/>Each row represents a separate product. See the kit documents for reaction formats.</div>
       </div>
     </div>
   </section>
-
-  <!-- Technologies -->
-  <section class="section section--dark tech">
+  <Compare/>
+  <section class="support">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Proprietary technology</p>
-        <h2>Three technologies. One goal: results you can trust from less sample.</h2>
-      </div>
+      <div class="row-head"><h2>Laboratory resources</h2><a class="link-arrow" href="/resources">Document library <Icon name="arrow"/></a></div>
       <div class="grid grid-3">
-        {techs.map((t, i) => (
-          <a class="tech-card reveal" href={t.href} style={`transition-delay:${i * 90}ms`}>
-            <div class="tech-viz"><MiniViz kind={t.kind} /></div>
-            <p class="tech-full">{t.full}</p>
-            <h3>{t.name}</h3>
-            <p class="tech-text">{t.text}</p>
-            <ul class="tech-facts">{t.facts.map((f) => <li>{f}</li>)}</ul>
-            <span class="link-arrow">Explore {t.name} <Icon name="arrow" /></span>
-          </a>
-        ))}
+        {tech.map(([name,desc,slug])=><a class="tech" href={`/technology/${slug}`}><strong>{name} <Icon name="arrow" size={19}/></strong><span>{desc}</span></a>)}
       </div>
-    </div>
-  </section>
-
-  <!-- Sensitivity explorer -->
-  <section class="section section--tint">
-    <div class="container">
-      <div class="section-head center">
-        <p class="eyebrow">See the difference</p>
-        <h2>What sequencing misses, STA™ shows as a clear peak.</h2>
-        <p class="lead" style="margin-inline:auto">Drag the slider to lower the share of mutant DNA in a sample, and watch how each method reads it.</p>
-      </div>
-      <SensitivityExplorer />
-    </div>
-  </section>
-
-  <!-- Compare -->
-  <section class="section">
-    <div class="container">
-      <div class="split split--wide-left">
-        <div>
-          <p class="eyebrow">Why STA™</p>
-          <h2>The accuracy of sequencing, the sensitivity of PCR.</h2>
-          <p class="lead">Each mutation is confirmed twice — by fragment size and by dye colour — after three sequence-specific selection steps.</p>
-          <div class="compare">
-            {compare.map((c, i) => (
-              <div class="cmp reveal" style={`transition-delay:${i * 80}ms`}>
-                <span class="cmp-vs">{c.vs}</span>
-                <div><h3>{c.head}</h3><p>{c.text}</p></div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div class="lod card reveal">
-          <p class="lod-title">Limit of detection</p>
-          <p class="muted small">Lowest mutant-allele fraction that can be reliably read</p>
-          <div class="lod-rows">
-            <div class="lod-row">
-              <span>Sanger sequencing</span>
-              <div class="lod-track"><div class="lod-bar sanger" style="--w:100%"></div></div>
-              <strong>≈15%</strong>
-            </div>
-            <div class="lod-row">
-              <span>STA™</span>
-              <div class="lod-track"><div class="lod-bar sta" style="--w:10%"></div></div>
-              <strong class="hi">1–2%</strong>
-            </div>
-          </div>
-          <p class="lod-call">Sequencing is difficult to read below 15%; after signal enrichment, STA™ detects <strong>1–2%</strong>.</p>
-          <p class="schematic-note">Values as stated on the STA™ technology page.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Hematology menu -->
-  <section class="section section--soft">
-    <div class="container">
-      <div class="split">
-        <div>
-          <p class="eyebrow">Hematopoietic disorders</p>
-          <h2>The driver mutations of MPN, AML and lymphoma — on one platform.</h2>
-          <p class="lead">Multiplex mutation analysis with sequencing-like accuracy and results in 3 hours on STA™ — or detect MYD88 L265P on any real-time PCR instrument.</p>
-          <div class="btn-row" style="margin-top:28px">
-            <a class="btn btn-primary" href="/products/hematologic-assays">View hematology assays <Icon name="arrow" /></a>
-            <a class="btn btn-ghost" href="/products/truecopy-controls">Mutation controls</a>
-          </div>
-        </div>
-        <ul class="heme">
-          {heme.map(([g, m], i) => (
-            <li class="reveal" style={`transition-delay:${i * 50}ms`}><span class="heme-gene">{g}</span><span>{m}</span></li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- Trust -->
-  <section class="section">
-    <div class="container">
-      <div class="split">
-        <figure class="figure-card trust-fig reveal">
-          <img src={legacyFile('KRAS Codon 12 Controls.jpg')} alt="STA electropherogram of KRAS codon 12 control mutations, with a table of peak colours and nucleotide changes" loading="lazy" />
-          <figcaption>Real STA™ data: every KRAS codon 12 control mutation in a single tube, each identified by colour and fragment size.</figcaption>
-        </figure>
-        <div>
-          <p class="eyebrow">Proven in the lab</p>
-          <h2>Used by clinical laboratories globally.</h2>
-          <ul class="check-list">
-            <li>Experience with FDA 510(k) quality-assured reagents</li>
-            <li>STA™ in use in laboratories worldwide since 2004</li>
-            <li>Credited in hundreds of academic publications</li>
-            <li>WaxFree™ used in clinical testing and research for over 10 years</li>
-            <li>Available through authorized distributors in 26 countries</li>
-          </ul>
-          <div class="btn-row" style="margin-top:28px">
-            <a class="btn btn-ghost" href="/resources#publications">Read the publications</a>
-            <a class="link-arrow" href="/distributors">Find a distributor <Icon name="arrow" /></a>
-          </div>
-        </div>
+      <div class="shortcuts">
+        <a href="/products#assay-menu"><Icon name="dna"/>Gene and platform index</a>
+        <a href="/resources#library"><Icon name="file"/>Manuals and protocols</a>
+        <a href="/resources#publications"><Icon name="quote"/>Publications</a>
+        <a href="/distributors"><Icon name="globe"/>Find a distributor</a>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  :global(.grad) { background: linear-gradient(90deg, #93c5fd, #5eead4); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero-points { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; margin: 28px 0 0; font-size: 0.88rem; color: #a5b3cf; }
-  .hero-points li { display: inline-flex; align-items: center; gap: 6px; }
-  .hero-points :global(svg) { color: #5eead4; }
-  .hero-viz { position: relative; }
-
-  .stats-wrap { position: relative; margin-top: -44px; z-index: 2; }
-  .stats-wrap :global(.stats) { box-shadow: var(--shadow-lg); }
-
-  .area { display: flex !important; flex-direction: column; }
-  .area-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); margin-bottom: 18px; }
-  .area p { color: var(--muted); font-size: 0.95rem; flex: 1; }
-  .area-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); }
-  .genes { font: 600 0.78rem var(--font-mono); color: var(--muted); }
-  .area:hover .area-foot :global(svg) { color: var(--c); transform: translateX(3px); transition: transform 0.2s; }
-
-  .tech { position: relative; overflow: hidden; }
-  .tech::before { content: ''; position: absolute; width: 700px; height: 700px; left: -200px; top: -300px; border-radius: 50%; background: #1d4ed8; filter: blur(140px); opacity: 0.25; }
-  .tech .container { position: relative; }
-  .tech-card {
-    display: flex; flex-direction: column; padding: 28px; border-radius: var(--radius-lg); color: #b4c0da;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
-    border: 1px solid rgb(148 163 200 / 0.16); transition: border-color 0.25s, transform 0.25s, background 0.25s;
-  }
-  .tech-card:hover { border-color: rgb(94 234 212 / 0.45); transform: translateY(-4px); color: #b4c0da; }
-  .tech-viz { color: #e2e8f0; padding: 18px 16px 10px; margin-bottom: 22px; border-radius: 14px; background: rgb(6 13 34 / 0.5); border: 1px solid rgb(148 163 200 / 0.1); }
-  .tech-full { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: #5eead4; margin: 0 0 4px; font-weight: 600; }
-  .tech-card h3 { font-size: 1.6rem; margin-bottom: 10px; }
-  .tech-text { font-size: 0.94rem; flex: 1; }
-  .tech-facts { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 22px; }
-  .tech-facts li { font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgb(148 163 200 / 0.12); color: #dbe3f3; }
-  .tech-card .link-arrow { color: #93c5fd; }
-
-  .compare { display: grid; gap: 14px; margin-top: 28px; }
-  .cmp { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); }
-  .cmp-vs { font: 600 0.8rem var(--font-mono); color: var(--brand); padding-top: 3px; }
-  .cmp h3 { font-size: 1.05rem; margin-bottom: 4px; }
-  .cmp p { margin: 0; color: var(--muted); font-size: 0.93rem; }
-  @media (max-width: 560px) { .cmp { grid-template-columns: 1fr; gap: 6px; } }
-
-  .lod { padding: 32px; align-self: center; }
-  .lod-title { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: var(--ink); margin: 0; }
-  .lod-rows { display: grid; gap: 18px; margin: 28px 0; }
-  .lod-row { display: grid; grid-template-columns: 130px 1fr 60px; gap: 14px; align-items: center; font-size: 0.9rem; }
-  .lod-row strong { font-family: var(--font-display); color: var(--faint); text-align: right; }
-  .lod-row strong.hi { color: var(--brand); }
-  .lod-track { height: 28px; border-radius: 8px; background: var(--bg-soft); overflow: hidden; }
-  .lod-bar { height: 100%; width: var(--w); border-radius: 8px; transform-origin: left; transform: scaleX(0); transition: transform 1.1s cubic-bezier(.3,.1,.2,1) 0.2s; }
-  .lod.is-visible .lod-bar { transform: scaleX(1); }
-  .lod-bar.sanger { background: repeating-linear-gradient(135deg, #cbd5e1 0 6px, #e2e8f0 6px 12px); }
-  .lod-bar.sta { background: linear-gradient(90deg, var(--brand), var(--accent)); }
-  .lod-call { font-size: 0.95rem; padding: 14px 16px; border-radius: 10px; background: var(--brand-50); color: var(--ink-2); }
-  .lod-call strong { color: var(--brand); }
-
-  .heme { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .heme li { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
-  .heme-gene { font: 700 0.85rem var(--font-mono); color: var(--dye-red); }
-  .heme li span:last-child { font-size: 0.88rem; color: var(--ink-2); }
-  @media (max-width: 480px) { .heme { grid-template-columns: 1fr; } }
-
-  .trust-fig img { max-height: 360px; object-fit: contain; }
-  .trust-fig { box-shadow: var(--shadow-lg); }
+  .intro{position:relative;isolation:isolate; background:#f2f9ff}
+  .intro img{position:absolute;inset:0 0 0 auto;width:67%;height:100%;object-fit:cover;object-position:50% 44%;z-index:-2}
+  .intro:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#f2f9ff 30%,#f2f9fff2 38%,#f2f9ff92 51%,transparent 66%);z-index:-1}
+  .intro .container{padding-block:clamp(64px,6.2vw,101px)}
+  h1{font-size:clamp(42px,4.52vw,65px);font-weight:650;line-height:1.1;letter-spacing:-.051em;margin:0 0 22px}
+  h1 span{color:#0057a8}
+  .intro p{font-size:clamp(17px,1.42vw,20px);max-width:555px;width:51%;line-height:1.55;letter-spacing:-.012em;margin-bottom:31px}
+  form{width:min(54%,583px);background:#fff;display:flex;gap:13px;align-items:center;border-radius:10px;box-shadow:0 6px 22px #0a395914,0 1px 2px #0835570d;padding:6px 6px 6px 18px;color:var(--muted);border:1px solid #c7d9e8}
+  form:focus-within{outline:2px solid var(--brand)}
+  input{flex:1;min-width:0;background:none;border:none;outline:none;font:inherit;color:var(--ink);padding:0}
+  input::placeholder{color:#60758a;opacity:1}
+  form button{min-height:47px}
+  .quick{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:.8375rem;margin-top:20px}
+  .quick strong{font-weight:550;color:var(--muted)}.quick a{font-weight:600}.quick a:hover{text-decoration:underline}
+  .browse{padding-block:52px 68px}
+  .row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:25px}
+  .row-head h2{font-size:clamp(25px,2.4vw,34px);margin:0}
+  .grid{gap:16px}
+  .area{display:grid;align-items:center;grid-template-columns:48px 1fr 20px;gap:16px;padding:25px 20px;border:1px solid var(--line);color:var(--tone);border-radius:11px;transition:background .2s,border-color .2s}
+  .area:hover{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 3%,white)}
+  .area :global(svg:last-child){color:#466689;transition:transform .2s}
+  .area:hover :global(svg:last-child){transform:translateX(4px)}
+  .area strong{display:block;font-size:1.08rem;letter-spacing:-.02em;font-weight:650;color:var(--ink)}
+  .area small{display:block;font-size:.82rem;margin-top:4px;line-height:1.5;color:var(--muted)}
+  .focus,.support{padding-block:clamp(50px,6vw,87px);background:#f2f7fb}
+  .spot{display:grid;grid-template-columns:.85fr 1fr;gap:8%;align-items:center}
+  .spot .btn{margin-top:12px}
+  .kit-list{box-shadow:0 6px 23px #1943630a;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white}
+  .kit-list a,.list-head{display:grid;grid-template-columns:91px 1fr 19px;align-items:center;gap:15px;padding:23px 25px;border-bottom:1px solid var(--line);font-size:.94rem}
+  .kit-list a:hover{background:#f2f9ff}.kit-list span {color:var(--ink-2)}.kit-list b{font-family:var(--font-mono)}
+  .list-head{background:#0c3558;color:white;font-size:.84rem;padding-block:15px}
+  .note{display:flex;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--muted);padding:18px 24px}
+  .note :global(svg){flex:none;margin-top:2px}
+  .tech{padding:24px;background:white;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:.92rem}
+  .tech:hover{border-color:var(--brand)}.tech strong{display:flex;align-items:center;justify-content:space-between;color:var(--brand);font-size:1.15rem;margin-bottom:6px}
+  .shortcuts,.shortcuts a{display:flex;align-items:center;gap:10px;font-size:.92rem;font-weight:550}
+  .shortcuts{gap:22px 40px;flex-wrap:wrap;margin-top:32px}
+  @media(max-width:1120px){.area{gap:10px;padding:20px 13px;grid-template-columns:41px 1fr 18px}.area strong{font-size:1rem}.spot{gap:4%}}
+  @media(max-width:900px){.intro .container{padding-block:52px}.intro img{width:61%;object-position:42% 50%}.intro:after{background:linear-gradient(90deg,#f2f9ff 39%,#f2f9ffed 49%,transparent 75%)}.intro p,form{width:62%}.spot{grid-template-columns:1fr;gap:30px}.quick{gap:10px;font-size:.78rem}form{font-size:.91rem}form .btn{padding:10px 13px}}
+  @media(max-width:760px){.intro img{width:100%;height:205px;object-position:50% 44%}.intro:after{background:linear-gradient(0deg,#f2f9ff calc(100% - 206px),transparent calc(100% - 146px))}.intro .container{padding-block:212px 32px}.intro p,form{width:100%}.intro p{font-size:16px;margin-bottom:21px}h1{font-size:clamp(27px,7.95vw,46px);margin-bottom:14px}.quick{gap:8px 12px;font-size:.76rem;margin-top:15px}.quick strong{display:none}.row-head{flex-wrap:wrap;margin-bottom:20px}.row-head .link-arrow{font-size:.84rem}.browse{padding-block:34px 44px}.grid{gap:10px}.area{padding:17px 15px;gap:14px}.kit-list a,.list-head{grid-template-columns:75px 1fr 16px;gap:8px;padding:16px 12px;font-size:.82rem}.note{padding:14px}.shortcuts{display:grid;gap:16px}form{gap:8px;padding-left:12px}input{font-size:16px}input::placeholder{font-size:13px}form .btn{font-size:0;gap:0;min-height:41px}form .btn :global(svg){width:18px;height:18px}}
 </style>

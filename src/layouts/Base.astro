@@ -10,8 +10,8 @@ interface Props {
   /** JSON-LD object(s) for this page. */
   schema?: object | object[];
 }
-const { title, description = 'TrimGen develops sensitive, affordable genetic testing reagents: STA™ mutation detection, eQ-PCR™ and WaxFree™ FFPE extraction.', schema } = Astro.props;
-const fullTitle = title === 'Home' ? 'TrimGen — Accurate, sensitive genetic testing reagents' : `${title} | TrimGen`;
+const { title, description = 'Explore TrimGen research kits for targeted variant detection, genotyping and nucleic acid extraction.', schema } = Astro.props;
+const fullTitle = title === 'Home' ? 'TrimGen — Targeted molecular testing kits & reagents' : `${title} | TrimGen`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 const org = {

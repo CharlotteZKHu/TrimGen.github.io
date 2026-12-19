@@ -24,12 +24,12 @@ const quoteHref = (i: OrderItem) => `/contact?subject=${encodeURIComponent(`Quot
     <tbody>
       {items.map((i) => (
         <tr>
-          <td class="cat-no">{i.cat}</td>
-          <td class="name">{i.name}</td>
-          <td>{i.targets}</td>
-          {hasSize && <td class="nowrap">{i.size ?? '—'}</td>}
+          <td data-label="Cat. no." class="cat-no">{i.cat}</td>
+          <td data-label={columns[0]} class="name">{i.name}</td>
+          <td data-label={columns[1]}>{i.targets}</td>
+          {hasSize && <td data-label="Size" class="nowrap">{['GP06P','GP19P'].includes(i.cat) ? 'Confirm size' : i.size ?? '—'}</td>}
           {hasDocs && (
-            <td>
+            <td data-label="Documents">
               <div class="docs">
                 {(i.docs ?? []).map((id) => {
                   const d = docById[id];
@@ -38,13 +38,13 @@ const quoteHref = (i: OrderItem) => `/contact?subject=${encodeURIComponent(`Quot
                   return href ? (
                     <a href={href} target="_blank" rel="noopener" class="doc"><Icon name="file" size={14} />{d.type}</a>
                   ) : (
-                    <span class="doc na" title="Not online yet — contact us for a copy"><Icon name="file" size={14} />{d.type} · on request</span>
+                    <a class="doc" href={`/contact?subject=${encodeURIComponent('Document request: '+d.title)}`}><Icon name="file" size={14} />{d.type} · request</a>
                   );
                 })}
               </div>
             </td>
           )}
-          <td class="act"><a href={quoteHref(i)} class="quote" aria-label={`Request a quote for ${i.cat} ${productName}`}>Quote</a></td>
+          <td class="act" data-label="Inquiry"><a href={quoteHref(i)} class="quote" aria-label={`Request a quote for ${i.cat} ${productName}`}>Quote</a></td>
         </tr>
       ))}
     </tbody>
@@ -64,4 +64,14 @@ const quoteHref = (i: OrderItem) => `/contact?subject=${encodeURIComponent(`Quot
   .act { text-align: right; }
   .quote { font-size: 0.82rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink); white-space: nowrap; }
   .quote:hover { border-color: var(--brand); color: var(--brand); }
+  @media(max-width:760px) {
+    .table-wrap {border:none; background:transparent; overflow:visible}
+    table.data,tbody,tr{display:block}
+    thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%)}
+    tr{padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:white;margin-bottom:16px}
+    table.data tr td{display:grid;grid-template-columns:31% minmax(0,1fr);padding:8px 0;gap:10px;text-align:left;border:0;overflow-wrap:anywhere;font-size:.89rem;white-space:normal}
+    td:before{content:attr(data-label);color:var(--muted);font:500 .76rem/1.65 var(--font-sans)}
+    .act a{justify-self:start}.docs:empty:after{content:"—"}
+    .docs a.doc{white-space:normal}
+  }
 </style>

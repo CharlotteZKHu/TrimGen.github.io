@@ -1,15 +1,16 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { nav, company } from '../data/site';
+import { nav as original, company, RUO_NOTICE } from '../data/site';
 
+const nav: typeof original = [original[0], {label:'Compare methods',href:'/#compare'},original[2],original[1],original[3]];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => path === href || path.startsWith(href + '/') || (href === '/company' && ['/distributors', '/contact'].includes(path));
 ---
 <header class="site-header" data-header>
   <div class="topbar">
     <div class="container topbar-inner">
-      <span class="topbar-note">Research-use reagents for molecular diagnostics labs, since {company.founded}</span>
+      <span class="topbar-note">{RUO_NOTICE}</span>
       <div class="topbar-links">
         <a href={company.phoneHref}><Icon name="phone" size={14} /> {company.phone}</a>
         <a href={company.tollFreeHref}>Toll-free {company.tollFree}</a>
@@ -71,7 +72,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
 
     <div class="nav-actions">
       <a href="/products" class="icon-btn" aria-label="Search products"><Icon name="search" size={18} /></a>
-      <a href="/contact" class="btn btn-primary btn-sm nav-cta">Contact sales</a>
+      <a href="/contact?subject=Quote%20request" class="btn btn-primary btn-sm nav-cta">Request a quote</a>
       <button class="icon-btn burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer" data-burger>
         <Icon name="menu" size={22} class="i-open" />
         <Icon name="close" size={22} class="i-close" />
@@ -82,7 +83,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
   <div class="drawer" id="drawer" hidden data-drawer>
     <div class="container">
       {nav.map((item) => (
-        <details class="drawer-group">
+        !item.columns && !item.links ? <a class="drawer-direct" href={item.href}>{item.label}</a> : <details class="drawer-group">
           <summary>{item.label}<Icon name="chevron" size={16} /></summary>
           <ul>
             <li><a href={item.href}>{item.label === 'Products' ? 'All products' : `Overview`}</a></li>
@@ -92,7 +93,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
         </details>
       ))}
       <div class="drawer-cta">
-        <a href="/contact" class="btn btn-primary">Contact sales</a>
+        <a href="/contact?subject=Quote%20request" class="btn btn-primary">Request a quote</a>
         <a href={company.phoneHref} class="btn btn-ghost"><Icon name="phone" size={16} /> {company.phone}</a>
       </div>
     </div>
@@ -120,7 +121,10 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
     const close = () => { t = window.setTimeout(() => { li.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }, 120); };
     li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') open(); });
     li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') close(); });
-    btn.addEventListener('click', () => (li.classList.contains('open') ? (closeAll(), undefined) : open()));
+    btn.addEventListener('click', (event) => {
+      if (li.classList.contains('open') && (event.detail === 0 || !li.matches(':hover') || matchMedia('(hover:none)').matches)) closeAll();
+      else open();
+    });
     li.addEventListener('focusout', (e) => { if (!li.contains(e.relatedTarget as Node)) close(); });
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
@@ -129,6 +133,8 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
   // Mobile drawer
   const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
   const drawer = document.querySelector<HTMLElement>('[data-drawer]')!;
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { if (!drawer.hidden) burger.click() }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !drawer.hidden) {burger.click();burger.focus()} });
   burger.addEventListener('click', () => {
     const open = drawer.hidden === true;
     drawer.hidden = !open;
@@ -141,12 +147,12 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
 
 <style>
   .site-header {
-    position: fixed; inset: 0 0 auto; z-index: 50;
-    color: #fff;
+    position: sticky; top: -34px; background:white; z-index: 50;
+    color: var(--ink);
     transition: background 0.3s, box-shadow 0.3s, color 0.3s;
   }
   .site-header.scrolled, .site-header.menu-open {
-    background: rgb(255 255 255 / 0.86);
+    background: #fff;
     backdrop-filter: saturate(180%) blur(14px);
     -webkit-backdrop-filter: saturate(180%) blur(14px);
     box-shadow: 0 1px 0 var(--line);
@@ -155,27 +161,22 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
 
   .topbar { font-size: 0.8rem; border-bottom: 1px solid rgb(255 255 255 / 0.08); transition: margin 0.3s, opacity 0.3s; }
   .topbar-inner { display: flex; justify-content: space-between; align-items: center; height: 34px; gap: 16px; }
-  .topbar-note { color: rgb(255 255 255 / 0.6); }
+  .topbar-note { color: #d9eaff; }
   .topbar-links { display: flex; gap: 20px; }
-  .topbar-links a { color: rgb(255 255 255 / 0.8); display: inline-flex; align-items: center; gap: 6px; }
+  .topbar-links a { color: #fff; display: inline-flex; align-items: center; gap: 6px; }
   .topbar-links a:hover { color: #fff; }
-  .scrolled .topbar, .menu-open .topbar { margin-top: -35px; opacity: 0; pointer-events: none; }
-  @media (max-width: 720px) { .topbar-note { display: none; } .topbar-inner { justify-content: center; } }
-  @media (max-width: 480px) { .topbar-links a + a { display: none; } }
-
-  .nav-inner { display: flex; align-items: center; height: var(--header-h); gap: 24px; }
+  .topbar {background:#0c304e;border:none;font-size:.75rem}
+  .drawer-direct {display:block;padding:16px 0;border-bottom:1px solid var(--line);font-size:1.05rem;font-weight:600;color:var(--ink)}
+  @media(max-width:750px){.topbar-links{display:none}.topbar-inner{justify-content:center}.topbar{font-size:clamp(.59rem,2.55vw,.74rem)}}
+    .nav-inner { display: flex; align-items: center; height: var(--header-h); gap: 24px; }
   .brand { flex: none; color: inherit; }
-  /* Over the dark hero: reversed logo. Once the bar turns white: colour logo. */
-  .site-header:not(.scrolled):not(.menu-open) .brand :global(.logo-color) { display: none; }
-  .site-header:not(.scrolled):not(.menu-open) .brand :global(.logo-reverse) { display: block; }
-  .brand { --logo-h: 60px; }
-  @media (max-width: 480px) { .brand { --logo-h: 50px; } }
-
-  .primary { margin-left: auto; }
+  .brand { --logo-h: 54px;display:flex; }
+  @media(max-width:600px){.brand{--logo-h:46px}}
+    .primary { margin-inline: auto; }
   .menu { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
   .menu-item { position: relative; }
   .menu-trigger, .menu-link {
-    display: inline-flex; align-items: center; gap: 4px; padding: 10px 14px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 4px; padding: 10px 11px; border-radius: 999px;
     font: 500 0.94rem/1 var(--font-sans); color: inherit; background: none; border: 0; cursor: pointer;
     opacity: 0.88; transition: opacity 0.2s, background 0.2s;
   }
@@ -192,7 +193,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
   }
   .panel::before { content: ''; position: absolute; inset: -12px 0 auto; height: 12px; }
   .open .panel { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-  .panel--mega { left: auto; right: -260px; transform: translateY(6px); width: min(880px, calc(100vw - 48px)); padding: 0; }
+  .panel--mega { left: auto; right: auto; left: -172px; transform: translateY(6px); width: min(880px, calc(100vw - 48px)); padding: 0; }
   .open .panel--mega { transform: none; }
 
   .mega-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 28px 28px 20px; }
@@ -240,9 +241,11 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
   .drawer-cta { display: grid; gap: 10px; margin-top: 20px; }
 
   @media (max-width: 1080px) {
-    .primary, .nav-cta { display: none; }
+    .primary {display:none}
     .burger { display: grid; }
     .nav-actions { margin-left: auto; }
   }
   :global(body.drawer-open) { overflow: hidden; }
+  @media(max-width:560px){.nav-actions .icon-btn:not(.burger){display:none}.nav-actions{gap:3px}.nav-cta{font-size:.77rem; padding:8px 10px;min-height:35px}.nav-inner{gap:5px}}
+  @media(max-width:350px){.nav-cta{display:none}}
 </style>

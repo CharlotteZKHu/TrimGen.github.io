@@ -1,0 +1,16 @@
+---
+import type {Category} from '../data/products';
+const { area } = Astro.props as {area: Category};
+---
+<svg viewBox="0 0 56 56" width="48" height="48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  {area==='oncology' && <g>
+    <path d="M21 7q5-5 11 0c4 4 9-1 13 6s0 8 5 14-1 12-7 14-6 10-15 9-7-5-13-6S4 37 7 30s-4-8 0-15 9-4 14-8Z"/>
+    <path class="tone" d="M32 17c14 7 5 23-6 22s-14-22 6-22Z"/><circle cx="24" cy="25" r="2.8"/><circle cx="31" cy="32" r="1.7"/><path d="M28 11h.2M13 32h.2m26-15h.2M42 35h.2M15 17h.2M31 44h.2" stroke-width="3.4"/>
+  </g>}
+  {area==='hematology' && <g><path class="tone" d="M21 4C19 9 6 23 6 32a15 15 0 0 0 30 0C36 23 23 9 21 4Z"/><path d="M12 32q0 7 7 9M36 19l6-10c2 4 9 12 9 17q0 8-9 9"/><circle cx="43" cy="45" r="4"/></g>}
+  {area==='pharmacogenetics' && <g transform="rotate(35 28 28)"><path d="M6 8c25 14-7 22 20 40M26 8C1 22 33 30 6 48M10 12h12M11 25h10M11 31h10M10 44h12"/><rect class="tone" x="31" y="9" width="16" height="38" rx="8"/><path d="M31 28h16M36 18v4"/></g>}
+  {area==='sample-prep' && <g transform="rotate(28 28 28)"><rect x="12" y="5" width="22" height="6" rx="1.8"/><path d="M15 11v26l8 13 8-13V11M15 17h6m-6 6h4m-4 6h6"/><path class="tone" d="M15 33q5 3 9 0t7 0v4l-8 13-8-13Z"/><path d="M43 17c-1 4-5 8-5 11a5 5 0 0 0 10 0q0-3-5-11Z"/></g>}
+  {area==='controls' && <g><rect class="tone" x="6" y="9" width="44" height="38" rx="5"/>{[16,28,40].map(x=><g>{[17,28,39].map(y=><circle cx={x} cy={y} r="3.1" fill="white"/>)}</g>)}</g>}
+  {area==='pathogen' && <g><circle class="tone" cx="28" cy="28" r="15"/>{Array.from({length:10},(_,i)=><g transform={`rotate(${36*i} 28 28)`}><path d="M28 13V8"/><circle cx="28" cy="6" r="2"/></g>)}<circle cx="22" cy="25" r="3"/><circle cx="33" cy="30" r="4"/><path d="M32 21h.2M23 35h.2" stroke-width="3"/></g>}
+</svg>
+<style>.tone {fill:currentColor;fill-opacity:.09}</style>

@@ -1,4 +1,5 @@
 ---
+import { presentation } from '../../catalog';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
@@ -16,18 +17,19 @@ export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
 }
 
-const { product: p } = Astro.props as { product: Product };
+const p = presentation((Astro.props as {product:Product}).product);
+const isRas = p.slug==='kras'||p.slug==='nras';
 const cat = categories[p.category];
 const docs = docsFor(p.slug);
-const primaryDoc = docs.find((d) => d.file && (d.type === 'Manual' || d.type === 'Protocol')) ?? docs.find((d) => d.file);
+const primaryDoc = p.order.length === 1 ? docs.find((d) => d.file && (d.type === 'Manual' || d.type === 'Protocol')) ?? docs.find((d) => d.file) : undefined;
 const related = (p.related ?? []).map((s) => productBySlug[s]).filter(Boolean);
 
 const sections = [
+  ['ordering', 'Ordering'],
   ['overview', 'Overview'],
   p.targets && ['targets', p.slug === 'sta-core-reagents' ? 'Kit contents' : 'Coverage'],
   p.workflow && ['workflow', 'Workflow'],
   p.figures?.length && ['data', 'Data'],
-  ['ordering', 'Ordering'],
   docs.length && ['documents', 'Documents'],
   p.references?.length && ['references', 'References'],
 ].filter(Boolean) as [string, string][];
@@ -52,6 +54,7 @@ const schema = {
   >
     <div class="btn-row">
       <a class="btn btn-light" href={`/contact?subject=${encodeURIComponent('Quote request: ' + p.name)}`}>Request a quote <Icon name="arrow" /></a>
+      {docs.length > 0 && !primaryDoc && <a class="btn btn-outline-light" href="#documents"><Icon name="file"/> Kit documents</a>}
       {primaryDoc && (
         <a class="btn btn-outline-light" href={docHref(primaryDoc)} target="_blank" rel="noopener"><Icon name="download" /> {primaryDoc.type}</a>
       )}
@@ -75,11 +78,26 @@ const schema = {
   <nav class="subnav" aria-label="On this page">
     <div class="container">
       <ul>{sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
-      <a class="btn btn-primary btn-sm" href="#ordering">Order</a>
+      <a class="btn btn-primary btn-sm" href="#ordering">Product list</a>
     </div>
   </nav>
 
-  <section class="section" id="overview">
+  <section class="section" id="ordering">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Ordering information</p>
+        <h2>Select a product</h2>
+      </div>
+      <OrderTable items={p.order} columns={p.orderColumns} productName={p.name} />
+      {p.orderNote && <p class="order-note"><Icon name="info" size={16} /> {p.orderNote}</p>}
+      <div class="order-foot">
+        <Ruo />
+        <a class="btn btn-primary" href={`/contact?subject=${encodeURIComponent('Quote request: ' + p.name)}`}>Request a quote <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="overview">
     <div class="container">
       <div class="split overview">
         <div class="prose">
@@ -114,8 +132,9 @@ const schema = {
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">{p.slug === 'sta-core-reagents' ? 'Kit contents' : 'Coverage'}</p>
-          <h2>{p.slug === 'sta-core-reagents' ? 'Everything you need except the primers.' : 'What the assay detects'}</h2>
+          <h2>{p.slug === 'sta-core-reagents' ? 'Everything you need except the primers.' : 'Target list'}</h2>
         </div>
+        {isRas && <p>Codons 12 and 13 are listed for {p.order[0].cat}. Codon 61 is listed for {p.order[1].cat}. See <a href="#ordering">ordering information</a> for the separate Plus product.</p>}
         <div class="card"><TargetMap groups={p.targets} /></div>
       </div>
     </section>
@@ -126,9 +145,10 @@ const schema = {
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Workflow</p>
-          <h2>From sample to result, without changing your lab setup.</h2>
+          <h2>Workflow schematic</h2>
         </div>
-        <Workflow type={p.workflow} />
+        <Workflow type={p.workflow} schematic />
+        <p class="small muted">Illustration only. Consult the product documentation for kit-specific steps and timing.</p>
       </div>
     </section>
   )}
@@ -145,21 +165,6 @@ const schema = {
       </div>
     </section>
   ) : null}
-
-  <section class="section" id="ordering">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Ordering information</p>
-        <h2>Catalog numbers & documents</h2>
-      </div>
-      <OrderTable items={p.order} columns={p.orderColumns} productName={p.name} />
-      {p.orderNote && <p class="order-note"><Icon name="info" size={16} /> {p.orderNote}</p>}
-      <div class="order-foot">
-        <Ruo />
-        <a class="btn btn-primary" href={`/contact?subject=${encodeURIComponent('Quote request: ' + p.name)}`}>Request a quote <Icon name="arrow" /></a>
-      </div>
-    </div>
-  </section>
 
   {docs.length > 0 && (
     <section class="section section--soft section--tight" id="documents">
@@ -199,7 +204,7 @@ const schema = {
   {related.length > 0 && (
     <section class="section section--soft">
       <div class="container">
-        <div class="section-head"><p class="eyebrow">Related products</p><h2>Often used together</h2></div>
+        <div class="section-head"><p class="eyebrow">Related products</p><h2>Explore related products</h2></div>
         <div class="grid grid-4">{related.map((r) => <ProductCard product={r} compact />)}</div>
       </div>
     </section>
@@ -207,6 +212,10 @@ const schema = {
 </Base>
 
 <style>
+  .section#ordering{padding-block:40px 48px}
+  #ordering .section-head{margin-bottom:22px}
+  #ordering h2{font-size:1.9rem}
+  .overview h2{margin-top:0}
   .spec-card {
     background: rgb(255 255 255 / 0.05); border: 1px solid rgb(148 163 200 / 0.2); border-radius: var(--radius-lg);
     padding: 24px 26px; backdrop-filter: blur(8px); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
@@ -214,7 +223,7 @@ const schema = {
   .spec-title { display: flex; align-items: center; gap: 8px; color: #5eead4; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 12px; }
   .spec-card dl { margin: 0; display: grid; }
   .spec-card dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid rgb(148 163 200 / 0.14); }
-  .spec-card dt { color: #8b9abb; font-size: 0.85rem; }
+  .spec-card dt { color: #b3c9df; font-size: 0.85rem; }
   .spec-card dd { margin: 0; color: #fff; font-size: 0.92rem; font-weight: 500; }
 
   .stats-wrap { position: relative; margin-top: -44px; z-index: 2; }
@@ -225,9 +234,11 @@ const schema = {
   .subnav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
   .subnav a:not(.btn) { display: block; padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
   .subnav a:not(.btn):hover { color: var(--ink); background: var(--bg-soft); }
+  @media (max-width: 640px){.spec-card{padding:16px}.spec-card dl>div{grid-template-columns:93px 1fr;gap:10px}.spec-card dd{font-size:.84rem}}
   @media (max-width: 640px) { .subnav .btn { display: none; } }
 
   .overview { align-items: start; }
+  .overview .prose h2{margin-top:0}
   .overview h2 { font-size: clamp(1.4rem, 2.3vw, 1.85rem); margin-bottom: 20px; }
   .tech-links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 24px; }
   .highlights { display: grid; gap: 16px; }

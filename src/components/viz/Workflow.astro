@@ -1,7 +1,7 @@
 ---
 import type { Workflow } from '../../data/products';
 
-interface Props { type: Workflow; total?: string; dark?: boolean }
+interface Props { type: Workflow; total?: string; dark?: boolean; schematic?:boolean }
 const { type, dark = false } = Astro.props;
 
 const flows: Record<Workflow, { total: string; steps: { title: string; text: string }[] }> = {
@@ -27,7 +27,7 @@ const flows: Record<Workflow, { total: string; steps: { title: string; text: str
     total: '1–1.5 hours',
     steps: [
       { title: 'Add DNA', text: 'Set up the eQ-PCR™ reaction with 10–100 ng DNA.' },
-      { title: 'Closed-tube run', text: 'Run on any real-time PCR instrument. Closed-tube, walk-away assay that eliminates contamination.' },
+      { title: 'Closed-tube run', text: 'Use a compatible real-time PCR instrument for closed-tube detection.' },
       { title: 'Read the result', text: 'The enhanced signal crosses the threshold earlier for a clear call.' },
     ],
   },
@@ -44,7 +44,7 @@ const flow = flows[type];
 const total = Astro.props.total ?? flow.total;
 ---
 <div class:list={['workflow', { dark }]} style={`--n:${flow.steps.length}`}>
-  <div class="total"><span>Sample to result</span><strong>{total}</strong></div>
+  {!Astro.props.schematic && <div class="total"><span>Illustrative platform time</span><strong>{total}</strong></div>}
   <ol>
     {flow.steps.map((s, i) => (
       <li class="reveal" style={`transition-delay:${i * 90}ms`}>

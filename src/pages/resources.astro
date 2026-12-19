@@ -37,13 +37,13 @@ const others = documents.filter((d) => d.type !== 'Publications');
     </div>
   </section>
 
-  <section class="section section--soft">
+  <section class="section section--soft" id="library">
     <div class="container">
       <div class="lib-head">
         <div class="chips" role="group" aria-label="Document type">
           <button type="button" class="chip active" data-type="all">All <span>{others.length}</span></button>
           {types.filter((t) => t !== 'Publications' && counts[t]).map((t) => (
-            <button type="button" class="chip" data-type={t}>{t}s <span>{counts[t]}</span></button>
+            <button type="button" class="chip" data-type={t}>{t === 'Data analysis' ? 'Data analysis' : t + 's'} <span>{counts[t]}</span></button>
           ))}
         </div>
         <label class="search">

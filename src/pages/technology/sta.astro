@@ -15,10 +15,10 @@ const staProducts = products.filter((p) => p.platforms.includes('STA'));
 const pubs = docHref(docById['pub-sta']);
 
 const advantages = [
-  { icon: 'target', title: 'Sequencing-like accuracy', text: 'Three sequence-specific selection steps — specific PCR, selective primer extension and enzymatic nucleotide selection — then confirmation by both fragment size and dye colour.' },
-  { icon: 'chart', title: 'PCR-like sensitivity', text: 'An enzymatic reaction enriches the mutation signal 20–40× so 1–2% mutations stand out from the wild-type background.' },
-  { icon: 'spark', title: 'Clear-cut results', text: 'The readout shows only the wild-type and mutation peaks: “See the Peak, See the Mutation”.' },
-  { icon: 'layers', title: 'Multiplex in one tube', text: 'Detect every possible change at a target base — A to C, G or T — and multiple codons simultaneously.' },
+  { icon: 'target', title: 'Variant discrimination', text: 'Three sequence-specific selection steps — specific PCR, selective primer extension and enzymatic nucleotide selection — then confirmation by both fragment size and dye colour.' },
+  { icon: 'chart', title: 'Low-frequency variants', text: 'An enzymatic reaction enriches the mutation signal 20–40× so 1–2% mutations stand out from the wild-type background.' },
+  { icon: 'spark', title: 'Electropherogram', text: 'The readout shows only the wild-type and mutation peaks: “See the Peak, See the Mutation”.' },
+  { icon: 'layers', title: 'Multiplex detection', text: 'The number of variants and codons assessed in one reaction depends on the assay.' },
   { icon: 'beaker', title: 'Universal protocol', text: 'Add new targets by changing primers, not lab procedures. Build custom panels with STA™ Core Reagents.' },
   { icon: 'globe', title: 'Established platform', text: 'In use in laboratories worldwide since 2004 and cited in many academic publications.' },
 ];
@@ -28,7 +28,7 @@ const instruments = ['3100', '3130', '3500', '3700'];
 <Base title="STA™ Technology — Shifted Termination Assay" description="STA™ is TrimGen’s patented primer-extension method for mutation detection: 1–2% sensitivity, sequencing-like accuracy and multiplexing, in about 3 hours on a standard capillary sequencer.">
   <PageHero
     eyebrow="Technology · Shifted Termination Assay"
-    title="STA™: see the peak, see the mutation."
+    title="STA™ primer extension and fragment analysis"
     lead="TrimGen’s patented primer-extension chemistry enriches the mutation signal <strong>20–40×</strong> and reads it on the capillary sequencer you already own — detecting <strong>1–2%</strong> mutations in about <strong>3 hours</strong>."
     crumbs={[{ label: 'Technology', href: '/technology' }, { label: 'STA™' }]}
     split
@@ -64,8 +64,8 @@ const instruments = ['3100', '3130', '3500', '3700'];
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">Sensitivity</p>
-        <h2>Detect the mutations sequencing calls wild type.</h2>
-        <p class="lead">Sequencing generally cannot read mutations below about 15%. In side-by-side tests, STA™ identified a GAC mutation that Sanger sequencing missed. Try it below.</p>
+        <h2>Illustrating low-frequency variant signals</h2>
+        <p class="lead">Adjust the mutant allele fraction to explore simulated Sanger and STA™ traces. These examples illustrate signal separation. They are not experimental data or a validated detection limit.</p>
       </div>
       <SensitivityExplorer />
     </div>
@@ -94,7 +94,7 @@ const instruments = ['3100', '3130', '3500', '3700'];
       <div class="split">
         <div>
           <p class="eyebrow">Workflow</p>
-          <h2>Four simple steps, about three hours.</h2>
+          <h2>Illustrative STA™ workflow</h2>
           <p>Use your existing sequencer. STA™ assays are designed for the industry-standard Applied Biosystems® Genetic Analyzers, with data analysis in GeneMapper® software.</p>
           <ul class="instruments">
             {instruments.map((m) => <li><span>{m}</span>Series</li>)}
@@ -109,13 +109,14 @@ const instruments = ['3100', '3130', '3500', '3700'];
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">Compared with other methods</p>
-        <h2>Fills the gap between PCR, Sanger and NGS.</h2>
+        <h2>Choosing a method for a defined target</h2>
       </div>
       <div class="grid grid-3">
-        <div class="card vs"><span class="vs-tag">vs. PCR</span><h3>More mutations in a single test</h3><p class="muted">STA™ multiplexing tests every possible change at a codon, and several codons, in one tube.</p></div>
-        <div class="card vs"><span class="vs-tag">vs. Sanger</span><h3>Higher sensitivity</h3><p class="muted">Detects 1–2% mutant alleles where sequencing struggles below ~15%.</p></div>
-        <div class="card vs"><span class="vs-tag">vs. NGS</span><h3>3-hour results, a fraction of the cost</h3><p class="muted">A 3-hour test on your existing sequencer, at a fraction of the cost of NGS.</p></div>
+        <div class="card vs"><span class="vs-tag">PCR</span><h3>Reaction format</h3><p class="muted">Some allele-specific assays use one reaction per variant. Multiplex formats can assess several targets together.</p></div>
+        <div class="card vs"><span class="vs-tag">Sanger sequencing</span><h3>Detection threshold</h3><p class="muted">Review the lowest mutant fraction reported for the variant and specimen type of interest.</p></div>
+        <div class="card vs"><span class="vs-tag">NGS</span><h3>Target breadth</h3><p class="muted">A focused assay examines predefined variants. Broader sequencing panels can cover additional genes and regions.</p></div>
       </div>
+      <p style="margin-top:22px"><a class="link-arrow" href="/#compare">Compare KRAS methods and sources <Icon name="arrow"/></a></p>
     </div>
   </section>
 

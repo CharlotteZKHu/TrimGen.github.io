@@ -1,0 +1,123 @@
+---
+import Icon from './Icon.astro';
+import {legacyFile} from '../data/site';
+const sources = [
+ ['TrimGen KRAS product information','https://www.trimgen.com/products/kras-mutation-detection-reagent-kit'],
+ ['QIAGEN therascreen KRAS RGQ, US IFU, Oct 2025, Table 22 and reaction format','https://www.qiagen.com/en-US/resources/download/KitHandbook/hb-1257-016_r16_ts_kras_rgq_pcr_kit_1025_uskr#page=77'],
+ ['Illumina Praxis Extended RAS Panel, Table 20','https://www.accessdata.fda.gov/cdrh_docs/pdf16/p160038c.pdf#page=33'],
+ ['FoundationOne CDx, Table 23','https://www.accessdata.fda.gov/cdrh_docs/pdf17/P170019S054C.pdf#page=42'],
+ ['Altimari et al., 2013, discussion of conventional Sanger sequencing','https://pmc.ncbi.nlm.nih.gov/articles/PMC3741083/'],
+ ['TrimGen GP06, user manual v1.4, p. 4',legacyFile('GP06 KRAS 61 Manual V1.4.pdf')],
+];
+const methods: [string,string,string,number,number][] = [
+ ['TrimGen Mutector™ KRAS','Manufacturer-reported level [1]','1–2%',1,2],
+ ['Allele-specific real-time PCR','QIAGEN therascreen KRAS, 7 variants [2]','0.8–6.4%',0.8,6.4],
+ ['Targeted NGS','Illumina Praxis, G13D and G12D [3]','4.8% / 5.0%',4.8,5],
+ ['Comprehensive NGS','FoundationOne CDx, codons 12/13 [4]','2.3%',2.3,2.3],
+ ['Conventional Sanger','Typical range in the literature [5]','15–20%',15,20],
+];
+const steps=[['flask','PCR amplification'],['sample','Product cleanup'],['dna','Primer extension'],['chart','Fragment analysis']];
+---
+<section id="compare" class="container">
+  <p class="eyebrow">Method comparison</p>
+  <h2>Evaluating a KRAS assay</h2>
+  <p class="lead">Compare detection thresholds and reaction formats, then review the steps in a targeted assay.</p>
+  <div class="switch" aria-label="Compare methods" role="group">
+    {['Detection thresholds','Reaction counts','Workflow & timing'].map((label,i)=><button type="button" data-toggle aria-pressed={i===0?'true':'false'} aria-controls={`metric-${i}`}>{label}</button>)}
+  </div>
+  <div class="frame" id="metric-0">
+    <h3>Reported detection thresholds</h3>
+    <p>Lower values indicate detection at a lower mutant fraction under the conditions of each study.</p>
+    <div class="axis" aria-hidden="true">{[0,5,10,15,20].map(n=><span>{n}%</span>)}</div>
+    {methods.map(([name,desc,reading,lo,hi],i)=>
+      <div class:list={['metric',{featured:i===0}]}>
+        <div><strong>{name}</strong><small>{desc}</small></div>
+        <div class="track" aria-hidden="true">
+          <i class:list={{points:i===2}} style={`left:${lo*5}%;width:${(hi-lo)*5}%`}></i>
+        </div>
+        <b>{reading}</b>
+      </div>
+    )}
+    <p class="caution"><strong>Comparison limits.</strong> TrimGen reports 1–2% for the KRAS family. A 95% limit of detection (LoD) for each variant has not been verified here. The Sanger range is a literature estimate. Differences in specimens, targets and validation methods preclude a direct performance ranking.</p>
+    <details>
+      <summary>View variant-specific LoDs and study conditions</summary>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Assay</th><th>G12D</th><th>G13D</th><th>Study material</th></tr></thead>
+          <tbody>
+            <tr><td>QIAGEN therascreen KRAS RGQ [2]</td><td>6.4%</td><td>6.4%</td><td>FFPE cell lines, input Ct approximately 22–27</td></tr>
+            <tr><td>Illumina Praxis Extended RAS [3]</td><td>5.0%</td><td>4.8%</td><td>Blended FFPE colorectal cancer specimens</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These values refer to 95% detection. FoundationOne CDx reports a summary LoD for KRAS codon 12/13 substitutions in colorectal cancer. The 2.3% value applies to the group of substitutions.</p>
+      <a href="/KRAS-data.csv" download class="link-arrow"><Icon name="download"/> Download data and source links (CSV)</a>
+    </details>
+  </div>
+  <div class="frame" id="metric-1" hidden>
+    <h3>Reaction layout for 10 samples</h3>
+    <p>Each column represents one sample. Each filled circle represents one reaction for that sample.</p>
+    <div class="plates">
+      {['QIAGEN therascreen KRAS RGQ [2]','Single-reaction example'].map((label,i)=>
+        <div class="plate">
+          <small>{i?'Illustration only · No kit assigned':'Published format · Codons 12 and 13'}</small>
+          <h4>{label}</h4>
+          <div class="wells" aria-hidden="true">{Array.from({length:80},(_,k)=><span class:list={{filled:!i||k<10}}></span>)}</div>
+          <strong>{i?'10 × 1 = 10':'10 × 8 = 80'} reactions</strong>
+          <p>{i?'Hypothetical layout with one detection reaction per sample. The GP05-C3 format needs confirmation.':'Seven variant-specific PCR reactions and one control reaction per sample.'}</p>
+        </div>)}
+    </div>
+    <p class="caution">The illustration excludes run controls and other workflow stages. It does not estimate total tubes, labor or cost. For a documented example of multiplexing, <a href="/products/kras#ordering">TrimGen GP06</a> detects five codon 61 variants in one detection tube [6]. Its targets differ from the QIAGEN assay.</p>
+  </div>
+  <div class="frame" id="metric-2" hidden>
+    <h3>STA™ workflow schematic</h3>
+    <p>Illustrative sequence only. The spacing does not represent elapsed time.</p>
+    <div class="steps">{steps.map(([icon,label],i)=><div><Icon name={icon} size={32}/><small>Step {i+1}</small><strong>{label}</strong></div>)}</div>
+    <div class="pending">
+      {['Hands-on time','Instrument time','Total turnaround time'].map(label=><span><strong>{label}</strong>Awaiting kit-specific data</span>)}
+    </div>
+    <p class="caution">For comparable timing, use the same batch size and define when measurement begins and ends. <a href="/products/kras#documents">See KRAS documents</a></p>
+  </div>
+  <details class="refs"><summary>Sources and product documentation</summary><ol>{sources.map(([name,href])=><li><a href={href} target="_blank" rel="noopener">{name}</a></li>)}</ol></details>
+</section>
+<script>
+ const controls = document.querySelectorAll<HTMLButtonElement>('#compare [data-toggle]');
+ controls.forEach(btn=>btn.addEventListener('click',()=>controls.forEach(el=>{
+   el.setAttribute('aria-pressed', String(el===btn));
+   document.getElementById(el.getAttribute('aria-controls')!)!.hidden = el!==btn;
+ })));
+</script>
+<style>
+ #compare{padding-block:clamp(48px,6vw,90px);scroll-margin-top:0}
+ h2{margin-bottom:13px}.lead{max-width:75ch}
+ .switch{display:flex;gap:28px;margin-top:30px;border-bottom:1px solid var(--line-strong)}
+ button{font:600 1rem var(--font-sans);background:none;cursor:pointer;padding:15px 0;border:0;border-bottom:3px solid transparent;color:var(--muted)}
+ button[aria-pressed=true],button:hover{color:var(--brand);border-color:var(--brand)}
+ .frame{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,40px);--label:36%;--read:140px}
+ p{font-size:.94rem;color:var(--muted)}h3{margin-bottom:6px}
+ .metric{display:grid;grid-template-columns:var(--label) 1fr var(--read);align-items:center;padding:17px 0;border-bottom:1px solid var(--line)}
+ .metric strong,.metric b,.plate strong{color:var(--ink)}small{display:block;color:var(--muted);font-size:.8rem}
+ .metric b{text-align:right;font-size:1.05rem;font-variant-numeric:tabular-nums}
+ .track{height:34px;position:relative;background:linear-gradient(to right,#d1dfeb 1px,transparent 1px) 0 0 / 25% 100%;border-right:1px solid #d1dfeb}
+ .track:before{content:'';position:absolute;inset:50% 0 auto;height:1px;background:#dce6ed}
+ .track i{position:absolute;top:calc(50% - 3px);height:6px;background:currentColor;color:#3777ba;border-radius:4px}
+ .track .points{background:none}
+ .track i:before,.track i:after{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:currentColor;top:-2px;left:-5px}
+ .track i:after{right:-5px;left:auto}.track .points:after{box-shadow:0 0 0 1px white}
+ .featured strong,.featured b,.featured .track i{color:#04796f}
+ .axis{display:flex;justify-content:space-between;margin:27px calc(var(--read) - 10px) 0 calc(var(--label) - 9px);font-size:.8rem;color:var(--muted)}
+ .caution{font-size:.875rem;margin:21px 0 0}
+ summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:.92rem;line-height:1.5}
+ details{margin-top:20px}.table-wrap{margin:17px 0}.refs li{margin-bottom:7px;font-size:.9rem}
+ .plates,.steps,.pending{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:26px}
+ .plate,.steps>div{border-radius:10px;background:var(--bg-soft);padding:24px}
+ .plate h4{margin:5px 0}.plate p{margin:5px 0 0;font-size:.87rem}
+ .wells{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:23px 0;max-width:238px}
+ .wells span{border-radius:100%;aspect-ratio:1;border:1px solid #c6d6e6;background:white}
+ .wells span.filled{background:#3172b4;border-color:transparent}.plate:last-child .wells span.filled{background:#06837d}
+ .steps{grid-template-columns:repeat(4,1fr);color:var(--brand)}
+ .steps small{margin-top:18px}.steps strong,.pending strong{display:block;color:var(--ink)}
+ .pending{grid-template-columns:repeat(3,1fr);color:var(--muted);font-size:.92rem}
+ @media(max-width:850px){.frame{--label:42%;--read:113px}.metric strong{font-size:.9rem}.metric small{padding-right:15px}.metric b{font-size:.9rem}.steps{grid-template-columns:1fr 1fr}}
+ @media(max-width:700px){.switch{gap:13px}button{font-size:.8rem;line-height:1.4;flex:1}.metric{grid-template-columns:1fr auto;gap:10px}.track{grid-area:2/1/3/3;height:22px}.axis{margin-inline:-6px}.plates,.pending{grid-template-columns:1fr}.plate,.steps>div{padding:14px}.steps{gap:8px;font-size:.82rem}.metric b{font-size:.85rem}.metric small{font-size:.74rem}.frame{padding:16px}.metric strong{line-height:1.2;display:block;margin-bottom:4px}}
+</style>

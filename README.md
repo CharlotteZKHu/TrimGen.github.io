@@ -40,11 +40,7 @@ Run it again if the artwork changes.
 
 ## Before launch
 
-1. **Files from the old site.** PDFs and data figures are still loaded from
-   `https://www.trimgen.com/sites/default/files/upload/`. Before switching DNS,
-   copy that folder from the Drupal server into
-   `public/sites/default/files/upload/` and set `PUBLIC_LEGACY_ASSET_BASE=` (empty)
-   so they are served from the new site at the same paths.
+1. **Local assets.** V2 includes the original files under public/sites/default/files/upload/. The build defaults to local resources. See ASSETS.sha256 for the checksums.
 2. **Contact form.** Set `PUBLIC_CONTACT_ENDPOINT` to a form backend that
    accepts a JSON POST (for example Formspree, Basin, or a small function).
    Without it the form asks visitors to phone instead.

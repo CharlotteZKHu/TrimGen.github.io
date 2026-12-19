@@ -13,7 +13,7 @@ const topics = ['Product information', 'Quote request', 'Technical support', 'Cu
     compact
     eyebrow="Contact"
     title="Contact TrimGen."
-    lead="Questions about an assay, a quote, technical support or a custom panel? All responses are delivered within 24 hours of business operation."
+    lead="Contact our team about assay selection, product pricing, technical support or custom panels."
     crumbs={[{ label: 'Company', href: '/company' }, { label: 'Contact' }]}
   />
 
@@ -41,8 +41,10 @@ const topics = ['Product information', 'Quote request', 'Technical support', 'Cu
       </aside>
 
       <form class="card form" data-contact data-endpoint={endpoint} novalidate>
-        <h2>Send us a message</h2>
-        <p class="muted small">Fields marked <span class="req">*</span> are required. Please do not include patient information.</p>
+        <h2>{endpoint ? 'Send us a message' : 'Product inquiries'}</h2>
+        {!endpoint && <p role="note">Online submission is unavailable in this preview. Call <a href={company.phoneHref}>{company.phone}</a> for a quote or document request.</p>}
+        <p hidden={!endpoint} class="muted small">Fields marked <span class="req">*</span> are required. Please do not include patient information.</p>
+        <div hidden={!endpoint}>
         <div class="row2">
           <div class="field"><label for="name">Full name <span class="req">*</span></label><input class="input" id="name" name="name" required autocomplete="name" /></div>
           <div class="field"><label for="organization">Organization</label><input class="input" id="organization" name="organization" autocomplete="organization" /></div>
@@ -59,17 +61,18 @@ const topics = ['Product information', 'Quote request', 'Technical support', 'Cu
             <select class="select" id="state" name="state"><option value="">—</option>{states.map((s) => <option>{s}</option>)}</select>
           </div>
         </div>
-        <div class="field">
+        </div>
+        <div class="field" hidden={!endpoint}>
           <label for="topic">Topic</label>
           <select class="select" id="topic" name="topic">{topics.map((t) => <option>{t}</option>)}</select>
         </div>
-        <div class="field"><label for="subject">Subject <span class="req">*</span></label><input class="input" id="subject" name="subject" required /></div>
-        <div class="field"><label for="message">Message <span class="req">*</span></label><textarea class="textarea" id="message" name="message" required></textarea></div>
+        <div class="field" hidden={!endpoint} data-subject><label for="subject">{endpoint?'Subject':'Inquiry reference'}</label><input class="input" id="subject" name="subject" readonly={!endpoint} required /></div>
+        <div class="field" hidden={!endpoint}><label for="message">Message <span class="req">*</span></label><textarea class="textarea" id="message" name="message" required></textarea></div>
         <!-- honeypot -->
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="visually-hidden" aria-hidden="true" />
         <div class="submit-row">
-          <button class="btn btn-primary" type="submit">Send message <Icon name="arrow" /></button>
-          <span class="muted small">By sending, you agree to our <a href="/privacy">privacy policy</a>.</span>
+          {endpoint ? <button class="btn btn-primary" type="submit">Send message <Icon name="arrow" /></button> : <a class="btn btn-primary" href={company.phoneHref}><Icon name="phone"/> Call TrimGen</a>}
+          <span hidden={!endpoint} class="muted small">By sending, you agree to our <a href="/privacy">privacy policy</a>.</span>
         </div>
         <p class="status" role="status" data-status hidden></p>
       </form>
@@ -83,6 +86,7 @@ const topics = ['Product information', 'Quote request', 'Technical support', 'Cu
   const params = new URLSearchParams(location.search);
   const subj = params.get('subject');
   if (subj) {
+    form.querySelector<HTMLElement>('[data-subject]')!.hidden=false;
     (form.elements.namedItem('subject') as HTMLInputElement).value = subj.slice(0, 200);
     const topic = form.elements.namedItem('topic') as HTMLSelectElement;
     if (/quote/i.test(subj)) topic.value = 'Quote request';

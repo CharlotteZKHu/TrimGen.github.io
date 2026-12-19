@@ -49,7 +49,7 @@ const previewBuild = {
           if (!/\.(html|css)$/.test(f)) continue;
           const text = await readFile(f, 'utf8');
           const next = text
-            .replace(/(\s(?:href|src|action)=")\/(?!\/)/g, `$1${BASE}/`)
+            .replace(/(\s(?:href|src|data-src|action)=")\/(?!\/)/g, `$1${BASE}/`)
             .replace(/url\(\/(?!\/)/g, `url(${BASE}/`);
           if (next !== text) await writeFile(f, next);
         }
@@ -67,6 +67,7 @@ const previewBuild = {
 };
 
 export default defineConfig({
+  vite: { define: { 'import.meta.env.PUBLIC_LEGACY_ASSET_BASE': JSON.stringify(process.env.PUBLIC_LEGACY_ASSET_BASE ?? '') } },
   site: 'https://www.trimgen.com',
   trailingSlash: 'ignore',
   integrations: [sitemap({ filter: (page) => !page.includes('/404') }), legacyRedirects, previewBuild],

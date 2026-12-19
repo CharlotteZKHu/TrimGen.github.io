@@ -1,11 +1,14 @@
 ---
+import { presentation,searchIndex } from '../catalog';
 import Icon from './Icon.astro';
 import { categories, type Product } from '../data/products';
 
 interface Props { product: Product; compact?: boolean }
-const { product: p, compact = false } = Astro.props;
+const { product: source, compact = false } = Astro.props;
+const p = presentation(source);
+const numbers = [...new Set(p.order.map(o=>o.cat).filter(n=>n!=='—'))];
 const cat = categories[p.category];
-const keyStat = p.stats?.[0];
+
 ---
 <a
   href={`/products/${p.slug}`}
@@ -13,7 +16,7 @@ const keyStat = p.stats?.[0];
   style={`--c:${cat.color}`}
   data-area={p.category}
   data-platform={p.platforms.join(' ')}
-  data-search={`${p.name} ${p.short} ${p.tagline} ${p.order.map((o) => o.cat + ' ' + o.name + ' ' + o.targets).join(' ')}`.toLowerCase()}
+  data-search={searchIndex(source)}
 >
   <div class="top">
     <span class="gene">{p.short}</span>
@@ -23,7 +26,7 @@ const keyStat = p.stats?.[0];
   <p class="tagline">{p.tagline}</p>
   {!compact && (
     <div class="meta">
-      {keyStat && <span class="stat"><strong>{keyStat.value}</strong> {keyStat.label}</span>}
+      {numbers.length>0 && <span class="stat">Cat. no. {numbers.slice(0,3).join(' · ')}{numbers.length>3 && ' …'}</span>}
       <span class="tag-row">
         {p.platforms.map((pl) => <span class="tag">{pl}</span>)}
       </span>
@@ -51,4 +54,5 @@ const keyStat = p.stats?.[0];
   .more :global(svg) { transition: transform 0.2s; }
   .pcard:hover .more :global(svg) { transform: translateX(3px); }
   .compact .tagline { margin-bottom: 0; }
+  .pcard[hidden]{display:none !important}
 </style>

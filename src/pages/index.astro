@@ -1,73 +1,65 @@
 ---
-import {Image} from 'astro:assets';
+import { Image } from 'astro:assets';
 import lab from '../assets/lab.png';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import AreaIcon from '../components/AreaIcon.astro';
-import Compare from '../components/Compare.astro';
-import {type Category,productBySlug} from '../data/products';
+import MethodChoices from '../components/MethodChoices.astro';
+import Readout from '../components/viz/FocusTrace.astro';
+import type { Category } from '../data/products';
 const areas: [Category,string,string,string][] = [
- ['oncology','Solid tumor assays','KRAS, NRAS, BRAF, EGFR, PIK3CA','#0066bd'],
+ ['oncology','Solid tumor assays','BRAF, EGFR, KRAS, NRAS, PIK3CA','#0066bd'],
  ['hematology','Hematology assays','JAK2, CALR, MPL, FLT3, MYD88 and more','#a33862'],
  ['pharmacogenetics','Pharmacogenetics','CYP2C19, CYP2D6, CYP2C9, VKORC1','#007d76'],
  ['sample-prep','Sample preparation','DNA and RNA extraction kits','#007d91'],
  ['controls','Core reagents & controls','STA™ reagents and TrueCopy™ controls','#6150ac'],
  ['pathogen','Pathogen detection','Viral and bacterial targets by real-time PCR','#1e5bb8'],
 ];
-const popular = [['KRAS','kras'],['BRAF','braf'],['EGFR','egfr'],['JAK2','hematologic-assays'],['CALR','calr'],['MYD88','myd88']];
-const tech = [['STA™','Primer extension and capillary electrophoresis','sta'],['eQ-PCR™','Real-time PCR detection','eq-pcr'],['WaxFree™','FFPE nucleic acid extraction','waxfree']];
 ---
-<Base title="Home">
+<Base title="Mutation Detection Kits & Molecular Reagents" description="Explore TrimGen mutation detection kits for solid tumor and hematology research, compare assay formats and find products by application.">
   <section class="intro">
     <Image src={lab} alt="" loading="eager" fetchpriority="high" quality={86} format="webp" />
     <div class="container">
       <h1>Targeted molecular<br/><span>testing kits &amp; reagents</span></h1>
-      <p>Explore multiplex assays for low-frequency variant detection, genotyping kits, and DNA and RNA extraction reagents.</p>
-      <form method="get" action="/products" role="search">
-        <Icon name="search" size={23}/>
-        <input type="search" name="q" aria-label="Search products by gene, variant or catalog number" placeholder="Gene, variant or catalog no." autocomplete="off"/>
-        <button class="btn btn-primary" type="submit">Search <Icon name="arrow"/></button>
-      </form>
-      <div class="quick"><strong>Find an assay</strong>{popular.map(([gene,slug])=><a href={`/products/${slug}`}>{gene}</a>)}</div>
-    </div>
-  </section>
-  <section class="browse container" aria-labelledby="applications">
-    <div class="row-head">
-      <h2 id="applications">Products by application</h2>
-      <a href="/products" class="link-arrow">View all products <Icon name="arrow"/></a>
-    </div>
-    <div class="grid grid-3">
-      {areas.map(([area,name,desc,color])=><a class="area" style={`--tone:${color}`} href={`/products?area=${area}`}>
-        <AreaIcon area={area}/>
-        <span><strong>{name}</strong><small>{desc}</small></span>
-        <Icon name="arrow" size={19}/>
-      </a>)}
-    </div>
-  </section>
-  <section class="focus">
-    <div class="container spot">
-      <div>
-        <p class="eyebrow">Featured product family</p>
-        <h2>Multiplex KRAS<br/>variant detection</h2>
-        <p class="lead">Choose a Mutector™ kit by target codon. For codon 61, GP06 distinguishes five nucleotide variants in a single detection tube.</p>
-        <p class="muted">Analyze fragments on compatible Applied Biosystems® 3100, 3130, 3500 or 3700 Series Genetic Analyzers.</p>
-        <a href="/products/kras" class="btn btn-primary">Explore KRAS kits <Icon name="arrow"/></a>
-      </div>
-      <div class="kit-list">
-        <div class="list-head"><strong>Catalog no.</strong><strong>Target coverage</strong></div>
-        {productBySlug.kras.order.map(item=><a href="/products/kras#ordering"><b>{item.cat}</b><span>{item.targets}</span><Icon name="arrow" size={17}/></a>)}
-        <div class="note"><Icon name="info" size={18}/>Each row represents a separate product. See the kit documents for reaction formats.</div>
+      <p>TrimGen develops mutation detection kits for molecular laboratories studying solid tumors and hematologic malignancies.</p>
+      <div class="jump">
+        <a class="btn btn-primary" href="#mutation-kits">Explore mutation detection <Icon name="arrow"/></a>
+        <a class="link-arrow" href="#catalog">Browse products <Icon name="chevron" size={16}/></a>
       </div>
     </div>
   </section>
-  <Compare/>
-  <section class="support">
+  <section id="mutation-kits" class="flagship">
+    <div class="container feature">
+      <div class="copy">
+        <p class="eyebrow">Molecular oncology</p>
+        <h2>Mutation Detection Kits</h2>
+        <p class="benefit">Screen for multiple variants in one detection reaction, even when mutant DNA makes up a small fraction of the sample.</p>
+        <p>Our multiplex STA™ kits use capillary electrophoresis to identify targeted variants by fragment size and dye color. We also offer real-time PCR kits for selected targets.</p>
+        <a href="#compare" class="link-arrow">Compare testing methods <Icon name="arrow"/></a>
+      </div>
+      <Readout/>
+    </div>
+  </section>
+  <MethodChoices/>
+  <section class="browse" id="catalog" aria-labelledby="applications">
     <div class="container">
-      <div class="row-head"><h2>Laboratory resources</h2><a class="link-arrow" href="/resources">Document library <Icon name="arrow"/></a></div>
+      <div class="row-head">
+        <div><p class="eyebrow">Product catalog</p><h2 id="applications">Products by application</h2></div>
+        <form method="get" action="/products" role="search">
+          <Icon name="search" size={21}/>
+          <input type="search" name="q" aria-label="Search products by gene, variant or catalog number" placeholder="Gene, variant or catalog no." autocomplete="off"/>
+          <button class="btn btn-primary" type="submit">Search <Icon name="arrow"/></button>
+        </form>
+      </div>
       <div class="grid grid-3">
-        {tech.map(([name,desc,slug])=><a class="tech" href={`/technology/${slug}`}><strong>{name} <Icon name="arrow" size={19}/></strong><span>{desc}</span></a>)}
+        {areas.map(([area,name,desc,color])=><a class="area" style={`--tone:${color}`} href={`/products?area=${area}`}>
+          <AreaIcon area={area}/>
+          <span><strong>{name}</strong><small>{desc}</small></span>
+          <Icon name="arrow" size={19}/>
+        </a>)}
       </div>
       <div class="shortcuts">
+        <a href="/products" class="link-arrow">View all products <Icon name="arrow" size={18}/></a>
         <a href="/products#assay-menu"><Icon name="dna"/>Gene and platform index</a>
         <a href="/resources#library"><Icon name="file"/>Manuals and protocols</a>
         <a href="/resources#publications"><Icon name="quote"/>Publications</a>
@@ -76,46 +68,42 @@ const tech = [['STA™','Primer extension and capillary electrophoresis','sta'],
     </div>
   </section>
 </Base>
-
 <style>
-  .intro{position:relative;isolation:isolate; background:#f2f9ff}
+  section[id]{scroll-margin-top:0}
+  .intro{position:relative;isolation:isolate;background:#f2f9ff}
   .intro img{position:absolute;inset:0 0 0 auto;width:67%;height:100%;object-fit:cover;object-position:50% 44%;z-index:-2}
   .intro:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#f2f9ff 30%,#f2f9fff2 38%,#f2f9ff92 51%,transparent 66%);z-index:-1}
-  .intro .container{padding-block:clamp(64px,6.2vw,101px)}
-  h1{font-size:clamp(42px,4.52vw,65px);font-weight:650;line-height:1.1;letter-spacing:-.051em;margin:0 0 22px}
+  .intro .container{padding-block:clamp(65px,6.65vw,105px)}
+  h1{font-size:clamp(42px,4.52vw,65px);font-weight:650;line-height:1.09;letter-spacing:-.051em;margin:0 0 22px}
   h1 span{color:#0057a8}
-  .intro p{font-size:clamp(17px,1.42vw,20px);max-width:555px;width:51%;line-height:1.55;letter-spacing:-.012em;margin-bottom:31px}
-  form{width:min(54%,583px);background:#fff;display:flex;gap:13px;align-items:center;border-radius:10px;box-shadow:0 6px 22px #0a395914,0 1px 2px #0835570d;padding:6px 6px 6px 18px;color:var(--muted);border:1px solid #c7d9e8}
+  .intro p{font-size:clamp(17px,1.4vw,20px);max-width:520px;width:48%;line-height:1.55;letter-spacing:-.012em;margin-bottom:31px}
+  .jump,.shortcuts,.shortcuts a{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}
+  .jump .btn{min-height:50px}
+  .jump .link-arrow{font-size:.94rem}
+  .flagship{background:radial-gradient(ellipse at 76% 120%,#084560,transparent 60%),#061e34;color:#c0d6e8}
+  .feature{display:grid;grid-template-columns:44% 50%;align-items:center;justify-content:space-between;padding-block:clamp(50px,5.3vw,80px)}
+  .flagship .eyebrow,.flagship .link-arrow{color:#7df0da}
+  .flagship h2{font-size:clamp(30px,3.15vw,44px);color:#fff;margin-bottom:20px}
+  .flagship .benefit{color:#f4fbff;font-size:clamp(18px,1.5vw,21px);letter-spacing:-.022em;line-height:1.5;margin-bottom:14px}
+  .flagship .copy{max-width:475px}
+  .flagship .link-arrow{margin-top:9px}
+  .browse{padding-block:clamp(44px,5vw,76px);background:#f3f8fc;border-top:1px solid #deebf1}
+  .row-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:30px;flex-wrap:wrap}
+  .row-head h2{margin:0}
+  form{width:min(100%,450px);background:white;display:flex;gap:10px;align-items:center;border-radius:9px;box-shadow:0 6px 22px #0a39590a;padding:5px 5px 5px 16px;color:var(--muted);border:1px solid #c7d9e8}
   form:focus-within{outline:2px solid var(--brand)}
   input{flex:1;min-width:0;background:none;border:none;outline:none;font:inherit;color:var(--ink);padding:0}
   input::placeholder{color:#60758a;opacity:1}
-  form button{min-height:47px}
-  .quick{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:.8375rem;margin-top:20px}
-  .quick strong{font-weight:550;color:var(--muted)}.quick a{font-weight:600}.quick a:hover{text-decoration:underline}
-  .browse{padding-block:52px 68px}
-  .row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:25px}
-  .row-head h2{font-size:clamp(25px,2.4vw,34px);margin:0}
   .grid{gap:16px}
-  .area{display:grid;align-items:center;grid-template-columns:48px 1fr 20px;gap:16px;padding:25px 20px;border:1px solid var(--line);color:var(--tone);border-radius:11px;transition:background .2s,border-color .2s}
+  .area{display:grid;align-items:center;grid-template-columns:45px 1fr 18px;gap:15px;padding:25px 20px;border:1px solid var(--line);background:white;color:var(--tone);border-radius:11px;transition:background .2s,border-color .2s}
   .area:hover{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 3%,white)}
   .area :global(svg:last-child){color:#466689;transition:transform .2s}
   .area:hover :global(svg:last-child){transform:translateX(4px)}
   .area strong{display:block;font-size:1.08rem;letter-spacing:-.02em;font-weight:650;color:var(--ink)}
   .area small{display:block;font-size:.82rem;margin-top:4px;line-height:1.5;color:var(--muted)}
-  .focus,.support{padding-block:clamp(50px,6vw,87px);background:#f2f7fb}
-  .spot{display:grid;grid-template-columns:.85fr 1fr;gap:8%;align-items:center}
-  .spot .btn{margin-top:12px}
-  .kit-list{box-shadow:0 6px 23px #1943630a;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white}
-  .kit-list a,.list-head{display:grid;grid-template-columns:91px 1fr 19px;align-items:center;gap:15px;padding:23px 25px;border-bottom:1px solid var(--line);font-size:.94rem}
-  .kit-list a:hover{background:#f2f9ff}.kit-list span {color:var(--ink-2)}.kit-list b{font-family:var(--font-mono)}
-  .list-head{background:#0c3558;color:white;font-size:.84rem;padding-block:15px}
-  .note{display:flex;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--muted);padding:18px 24px}
-  .note :global(svg){flex:none;margin-top:2px}
-  .tech{padding:24px;background:white;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:.92rem}
-  .tech:hover{border-color:var(--brand)}.tech strong{display:flex;align-items:center;justify-content:space-between;color:var(--brand);font-size:1.15rem;margin-bottom:6px}
-  .shortcuts,.shortcuts a{display:flex;align-items:center;gap:10px;font-size:.92rem;font-weight:550}
-  .shortcuts{gap:22px 40px;flex-wrap:wrap;margin-top:32px}
-  @media(max-width:1120px){.area{gap:10px;padding:20px 13px;grid-template-columns:41px 1fr 18px}.area strong{font-size:1rem}.spot{gap:4%}}
-  @media(max-width:900px){.intro .container{padding-block:52px}.intro img{width:61%;object-position:42% 50%}.intro:after{background:linear-gradient(90deg,#f2f9ff 39%,#f2f9ffed 49%,transparent 75%)}.intro p,form{width:62%}.spot{grid-template-columns:1fr;gap:30px}.quick{gap:10px;font-size:.78rem}form{font-size:.91rem}form .btn{padding:10px 13px}}
-  @media(max-width:760px){.intro img{width:100%;height:205px;object-position:50% 44%}.intro:after{background:linear-gradient(0deg,#f2f9ff calc(100% - 206px),transparent calc(100% - 146px))}.intro .container{padding-block:212px 32px}.intro p,form{width:100%}.intro p{font-size:16px;margin-bottom:21px}h1{font-size:clamp(27px,7.95vw,46px);margin-bottom:14px}.quick{gap:8px 12px;font-size:.76rem;margin-top:15px}.quick strong{display:none}.row-head{flex-wrap:wrap;margin-bottom:20px}.row-head .link-arrow{font-size:.84rem}.browse{padding-block:34px 44px}.grid{gap:10px}.area{padding:17px 15px;gap:14px}.kit-list a,.list-head{grid-template-columns:75px 1fr 16px;gap:8px;padding:16px 12px;font-size:.82rem}.note{padding:14px}.shortcuts{display:grid;gap:16px}form{gap:8px;padding-left:12px}input{font-size:16px}input::placeholder{font-size:13px}form .btn{font-size:0;gap:0;min-height:41px}form .btn :global(svg){width:18px;height:18px}}
+  .shortcuts{gap:18px 32px;margin-top:30px}.shortcuts a{gap:9px;font-size:.91rem;font-weight:550}
+  @media(max-width:1120px){.area{gap:10px;padding:20px 13px;grid-template-columns:41px 1fr 18px}.area strong{font-size:1rem}.feature{grid-template-columns:46% 50%}.jump{gap:16px}.jump a{font-size:.88rem}}
+  @media(max-width:960px){.intro .container{padding-block:52px}.intro img{width:61%;object-position:42% 50%}.intro:after{background:linear-gradient(90deg,#f2f9ff 39%,#f2f9ffed 49%,transparent 75%)}.intro p{width:59%}.feature{grid-template-columns:1fr 1fr;gap:24px}.feature p:not(.eyebrow,.benefit){font-size:15px}.jump .btn{padding-inline:14px}.row-head{align-items:start;flex-direction:column}form{width:100%}}
+  @media(max-width:790px){.intro img{width:100%;height:clamp(160px,43vw,265px);object-position:50% 44%}.intro:after{background:linear-gradient(to bottom,transparent 0,transparent calc(clamp(160px,43vw,265px) - 60px),#f2f9ff clamp(160px,43vw,265px))}.intro .container{padding-block:calc(clamp(160px,43vw,265px) + 10px) 34px}.intro p{width:100%;font-size:16px;margin-bottom:21px}h1{font-size:clamp(25px,7.95vw,46px);margin-bottom:14px}.feature{grid-template-columns:minmax(0,1fr);gap:30px;padding-block:40px}.flagship .copy{max-width:590px}.row-head{margin-bottom:20px}.grid{gap:10px}.area{padding:17px 15px;gap:14px}.shortcuts{display:grid;gap:16px}form{gap:8px;padding-left:12px}input{font-size:16px}input::placeholder{font-size:13px}form .btn{font-size:0;gap:0;min-height:41px;padding:10px 13px}form .btn :global(svg){width:18px;height:18px}}
+  @media(max-width:470px){.jump .link-arrow{display:none}.flagship h2{font-size:clamp(23px,7vw,31px)}}
 </style>

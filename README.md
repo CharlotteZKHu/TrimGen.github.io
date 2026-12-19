@@ -1,60 +1,24 @@
-# TrimGen website
+# TrimGen V3 · Mutation Detection Kits
 
-Rebuild of www.trimgen.com as a static site (Astro). No CMS, no server: content
-lives in TypeScript data files and the build outputs plain HTML/CSS/JS.
+本版在 V2 基础上单独制作，原有产品目录、资料和详情页面保留。首页主路径为品牌介绍、Mutation Detection Kits、方法比较、产品分类与搜索。首屏沿用原有示意性实验室场景。
 
-## Run
+## 评审说明
 
-```bash
-npm install
-npm run dev        # http://localhost:4321
-npm run build      # → dist/
-npm run check      # type check
+- KRAS codon 12 的 STA™ 动画是选取部分峰的示意图。横轴、峰高与间距用于讲解。View control data 打开原始对照图。
+- 三组比较均为初稿。KRAS 厂商报告和 Sanger 文献不是同一研究。准确性沿用厂家表述，没有加入准确率或优效性数字。若要声称更高准确率，需要明确样本、参照方法及同条件验证数据。
+- BRAF GP02-EK 的对比以每个靶点分别使用一根检测管为假设。实际工作流程中的耗材用量还涉及扩增、对照等环节。
+- NGS 页签将研究用途试剂和临床检测服务的支付政策分开。若要发布医疗必要性、预授权或报销率优势，需要相应临床服务、适应证、支付方及可比数据的证据。
+- 预览版没有启用询价后台。原始产品资料的历史差异见 CONTENT-REVIEW.md。本次没有更改产品数据。保留原站 40 条资料索引，其中 4 条缺少原文件，沿用索取入口。
+
+## 本地开发
+
+使用 Node.js 22.12 或兼容版本。在源码目录执行以下命令生成本地相对路径预览。浏览器打开 preview/index.html，或直接解压独立评审包并打开其中的 index.html。所有站内页面须保留相对位置。外部论文、厂商站点和支付政策需要联网查看。
+
+```sh
+npm ci
+npm run check
+PUBLIC_LEGACY_ASSET_BASE='' PREVIEW_NOINDEX=1 npm run build
+node tools/local-preview.mjs
 ```
 
-Node 22+.
-
-## Where things are
-
-| Path | What |
-|---|---|
-| `src/data/products.ts` | Every product: text, stats, targets, specs, catalog numbers, figures, references. Product pages are generated from it. |
-| `src/data/documents.ts` | All manuals, flyers, protocols and publication lists, and which products they belong to. |
-| `src/data/site.ts` | Company details, navigation, research-use notice. |
-| `src/data/distributors.ts` | Distributor countries by region. |
-| `src/data/redirects.mjs` | Old Drupal URL → new page. Written to `dist/_redirects` at build. |
-| `src/components/viz/` | Data visuals: hero electropherogram, sensitivity explorer, amplification curves, WaxFree yield chart, workflows, coverage maps. |
-| `src/pages/` | One file per page; `products/[slug].astro` is the product template. |
-
-To add a product: add an entry to `products` (and its documents to
-`documents`), optionally add it to `nav` in `site.ts` and to `assayMenu`.
-
-## Logo
-
-The official artwork is `src/assets/brand/trimgen-logo.png` (transparent PNG).
-`python3 tools/brand-assets.py` (needs Pillow) builds the files the site serves:
-`public/brand/trimgen-logo.png` (colour, for light backgrounds),
-`public/brand/trimgen-logo-reverse.png` (navy turned white, for dark backgrounds),
-`public/favicon.png` and `public/apple-touch-icon.png` (the helix mark).
-Run it again if the artwork changes.
-
-## Before launch
-
-1. **Local assets.** V2 includes the original files under public/sites/default/files/upload/. The build defaults to local resources. See ASSETS.sha256 for the checksums.
-2. **Contact form.** Set `PUBLIC_CONTACT_ENDPOINT` to a form backend that
-   accepts a JSON POST (for example Formspree, Basin, or a small function).
-   Without it the form asks visitors to phone instead.
-3. **Missing documents.** These were linked on the old site but return 404 there,
-   so the new site shows "available on request": CYP2C19 manual (GP12),
-   CYP2D6 manual (GP11), KRAS codon 12/13 manual (GP05-C3), EGFR protocol v3.6.
-   Upload them and add `file:` in `documents.ts`.
-4. **Content review** by the scientific team (see `CONTENT-REVIEW.md`).
-5. **Review preview (GitHub Pages).** `.github/workflows/deploy-pages.yml` builds
-   on every push to `main` and publishes to
-   `https://<user>.github.io/<repo>/`. One-time setup: repo **Settings → Pages →
-   Source: GitHub Actions**. The preview build sets `SITE_BASE=/<repo>` (prefixes
-   every link) and `PREVIEW_NOINDEX=1` (noindex + `Disallow: /`). The production
-   build leaves both unset. GitHub Pages ignores `_redirects`, and the contact form
-   has no endpoint there.
-6. **Hosting.** Any static host. `dist/_redirects` gives 301s on Cloudflare Pages
-   and Netlify; on other hosts, configure the same rules from `redirects.mjs`.
+首页结构位于 src/pages/index.astro，读图动画位于 src/components/viz/FocusTrace.astro，比较区位于 src/components/MethodChoices.astro。

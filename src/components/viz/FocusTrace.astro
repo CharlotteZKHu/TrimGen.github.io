@@ -1,0 +1,91 @@
+---
+import {tracePath} from '../../scripts/trace';
+import {legacyFile} from '../../data/site';
+const W=540,H=194;
+const peaks=[
+  {x:.11,h:.48,color:'#ff8f9d',label:'G12V'},
+  {x:.51,h:.32,color:'#ff8f9d',label:'G12S'},
+  {x:.59,h:.66,color:'#77c8ff',label:'G12R'},
+  {x:.73,h:.45,color:'#ff8f9d',label:'G12D'},
+  {x:.885,h:.81,color:'#f4faff',label:'WT'}
+];
+const baseline=tracePath([],W,H,{noise:.018,seed:7});
+---
+<figure data-readout>
+  <div class="bar">
+    <span>KRAS codon 12 · STA™ readout</span>
+    <button type="button" aria-label="Replay the schematic electropherogram">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg>Replay
+    </button>
+  </div>
+  <div class="plot">
+    <svg viewBox="0 0 540 219" role="img" aria-label="Illustrative electropherogram showing selected KRAS codon 12 variant peaks and wild type. Positions and signal heights are schematic.">
+      <defs>
+        {peaks.map((p,i)=><linearGradient id={'trace'+i} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color={p.color} stop-opacity=".48"/><stop offset="1" stop-color={p.color} stop-opacity=".04"/>
+        </linearGradient>)}
+        <clipPath id="drawing"><rect width="540" height="202" class="wipe"/></clipPath>
+      </defs>
+      {[.2,.4,.6,.8].map(g=><line x1="0" x2={W} y1={g*H} y2={g*H} class="rule"/>)}
+      {Array.from({length:11},(_,i)=><line x1={i*54} x2={i*54} y1="4" y2={H} class="rule"/>)}
+      <path d={baseline} fill="none" stroke="#7c9daa"/>
+      <g clip-path="url(#drawing)">
+        {peaks.map((p,i)=>{
+          const d=tracePath([{x:p.x,h:p.h,w:.011}],W,H,{samples:500});
+          return <g>
+            <path d={d+' L540 194 L0 194 Z'} fill={'url(#trace'+i+')'}/>
+            <path d={d} stroke={p.color} stroke-width="2.2" fill="none"/>
+            <text x={p.x*W} y={H-p.h*(H-4)-14} text-anchor="middle" fill={p.color}>{p.label}</text>
+          </g>
+        })}
+      </g>
+      <rect class="sweep" x="0" y="2" width="1.6" height={H} fill="#75eed9"/>
+      <text class="axis" x="270" y="216" text-anchor="middle">Fragment size →</text>
+    </svg>
+  </div>
+  <figcaption>
+    <span>Illustration of selected peaks</span>
+    <a href={legacyFile('KRAS Codon 12 Controls.jpg')} target="_blank" rel="noopener">View control data ↗</a>
+  </figcaption>
+</figure>
+<script is:inline>
+  (() => {
+    const figure = document.querySelector('[data-readout]');
+    const replay = () => {
+      figure.classList.remove('scan');
+      void figure.offsetWidth;
+      figure.classList.add('scan');
+    };
+    figure.querySelector('button').addEventListener('click', replay);
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry])=>{
+        if(entry.isIntersecting){ replay();observer.disconnect(); }
+      }, { threshold: .55 });
+      observer.observe(figure);
+    }
+  })();
+</script>
+<style>
+  figure{margin:0;background:linear-gradient(130deg,#123653,#061d33);overflow:hidden;border:1px solid #a4dff33d;border-radius:16px;box-shadow:0 28px 58px -25px #0005;color:#d2e9f8}
+  .bar,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:15px 22px}
+  .bar{font-size:clamp(13px,1.14vw,16px);font-weight:580;letter-spacing:-.02em;border-bottom:1px solid #c1e6ff24}
+  button,figcaption a{color:#8ef4df;font-size:13px;font-family:inherit;font-weight:550}
+  button{border:0;background:none;display:flex;align-items:center;gap:6px;padding:4px 0;cursor:pointer}
+  button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
+  .plot{padding:14px 21px 0}
+  .plot svg{width:100%;overflow:visible}
+  .rule{stroke:#accbe0;stroke-opacity:.14;stroke-dasharray:3 4}
+  text{font:600 16px var(--font-mono)}
+  .axis{fill:#b3cadd;font:14px var(--font-sans)}
+  figcaption{color:#b3cadd;font-size:13px}
+  .sweep{opacity:0}
+  @media(prefers-reduced-motion:no-preference){
+    .scan .wipe{animation:draw 3s ease-in-out both}
+    .scan .sweep{animation:cursor 3s ease-in-out both}
+    @keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes cursor{0%{opacity:.9;transform:translateX(0)}99%{opacity:.9}100%{opacity:0;transform:translateX(540px)}}
+  }
+  @media(prefers-reduced-motion:reduce){button{display:none}}
+  @media(max-width:960px){.bar,figcaption{padding:12px 14px}.plot{padding:12px 14px 0}figcaption,figcaption a,button{font-size:12px}}
+  @media(max-width:500px){.bar{font-size:12px}.axis{font-size:18px}text{font-size:19px}figcaption,figcaption a{font-size:11px}.bar,figcaption{gap:4px}}
+</style>

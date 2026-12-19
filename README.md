@@ -1,12 +1,14 @@
-# TrimGen V3.1 · Coverage and clinical utility
+# TrimGen V3.2 · KRAS comparison
 
-This version changes the broad-panel NGS section of the V3 homepage. The comparison is in src/components/PanelScope.astro. src/components/MethodChoices.astro handles the selector. Open index.html#ngs to start at the NGS comparison, or use the normal homepage to begin with Sanger sequencing.
+Open index.html in the review package. The home page supports #biopsy, #multiplex and #ngs to select a comparison. The prior NGS section, catalog and research-use notice are unchanged.
 
-The source data, catalog and research-use notice are unchanged. The readout and the singleplex comparison remain illustrations. The quote form is not connected to a live endpoint in this preview. External literature and policy links require internet access.
+The needle, tissue sample, variant markers and tube counts are illustrations. GP06 coverage and the single detection tube format follow the TrimGen GP06 v1.4 manual, page 4. Two of the five nucleotide variants encode Q61H. The KRAS 1–2% figure is manufacturer-reported at family level. It is not a clinical accuracy rate or a GP06-specific 95% limit of detection. The clinical literature and manufacturer sources are linked in the page.
 
-## Local preview
+The alternative singleplex model assumes one target per detection tube, one specimen per patient and no replicates. Tube material cost uses one user-supplied price for both formats. Actual starting material, residual DNA, time, labor, reagent cost and total testing cost are not estimated.
 
-Use Node.js 22.12 or a compatible newer version. Run these commands from the extracted project.
+## Development
+
+Use Node.js 22.12 or a compatible newer version. From the project directory run the following commands.
 
 ```sh
 npm ci
@@ -15,4 +17,6 @@ PUBLIC_LEGACY_ASSET_BASE='' PREVIEW_NOINDEX=1 npm run build
 node tools/local-preview.mjs
 ```
 
-Open preview/index.html. Keep the whole preview directory together for offline navigation. Review payer terms, product labeling and the historical items in CONTENT-REVIEW.md before a public release.
+Keep the preview folder intact. Literature and external policy links require internet access. The quote form is not connected to a live endpoint.
+
+The two animation panels are in src/components/KrasStories.astro. The vector drawings in src/illustrations/kras.js are shared with the GIF renderer. To regenerate the presentation GIFs, use node tools/render-review.mjs --full and then run python3 tools/review-gifs.py with Pillow available. The renderer uses sharp from Astro's dependency tree. Generated frames are stored in frames/ and animations in review-gifs/.

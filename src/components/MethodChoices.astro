@@ -1,10 +1,13 @@
 ---
 import PanelScope from './PanelScope.astro';
 import Icon from './Icon.astro';
-import {legacyFile} from '../data/site';
+import KrasStories from './KrasStories.astro';
+import drawings from '../illustrations/kras.js?raw';
+import review from '../illustrations/review.js?raw';
+const inlineStories='(() => {'+drawings.replace(/export \{[^}]+\};/,'')+'\n'+review+'})();';
 const topics=[
- ['Sanger sequencing','Sensitivity & accuracy'],
- ['Singleplex PCR','Multiplex detection & tube count'],
+ ['Sanger sequencing','Sensitivity & variant identification'],
+ ['Singleplex PCR','Limited tissue & tube costs'],
  ['Broad-panel NGS','Coverage & clinical utility']
 ];
 ---
@@ -21,31 +24,10 @@ const topics=[
       </div>
       <div class="panels">
         <article id="method-0" aria-labelledby="choice-0">
-          <h3>Detect low-frequency variants</h3>
-          <p>TrimGen reports sequencing-like accuracy for Mutector™ KRAS. STA™ uses both fragment size and dye color to identify variants.</p>
-          <div class="stats" aria-label="Reported mutant allele fractions for KRAS detection">
-            <div><b>1–2%</b><span>Mutector™ KRAS</span><small>Manufacturer-reported level</small></div>
-            <div><b>15–20%</b><span>Conventional Sanger</span><small>Typical literature threshold</small></div>
-          </div>
-          <p class="caption">Mutant allele fractions from separate sources. These percentages describe detection levels, not accuracy rates.</p>
-          <details><summary>Evidence and limitations</summary>
-            <p>The manufacturer reports a family-level sensitivity. The literature range varies by Sanger workflow. Neither figure establishes comparative accuracy or a variant-specific 95% limit of detection.</p>
-            <div class="links"><a href="https://www.trimgen.com/products/kras-mutation-detection-reagent-kit" target="_blank" rel="noopener">TrimGen KRAS data ↗</a>
-            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3741083/" target="_blank" rel="noopener">Altimari et al., 2013 ↗</a></div>
-          </details>
+          <KrasStories kind="sample"/>
         </article>
         <article id="method-1" aria-labelledby="choice-1" hidden>
-          <h3>Five variants. One detection tube.</h3>
-          <p>The Mutector™ BRAF GP02-EK kit screens for five V600 variants in one detection reaction per sample.</p>
-          <div class="rack" aria-label="One sample, five target comparison">
-            <div class="row"><span>One tube per target</span><div class="tubes">{Array.from({length:5},(_,i)=><i style={'--i:'+i}></i>)}</div><b>5 tubes</b></div>
-            <div class="row"><span>TrimGen GP02-EK</span><div class="tubes"><i></i></div><b>1 tube</b></div>
-          </div>
-          <p class="caption">Illustrative singleplex comparison per sample. Counts cover detection only and exclude controls and other steps.</p>
-          <details><summary>Targets and comparison assumptions</summary>
-            <p>GP02-EK covers V600E, V600K, V600R, V600A and V600G. The example assumes a separate detection reaction for each target. Multiplex PCR formats also exist. Actual tube counts depend on the assay.</p>
-            <div class="links"><a href={legacyFile('GP02-EK manual v1.6.pdf')} target="_blank" rel="noopener">GP02-EK manual ↗</a><a href="/products/braf">BRAF kit details →</a></div>
-          </details>
+          <KrasStories kind="tubes"/>
         </article>
         <article id="method-2" aria-labelledby="choice-2" hidden>
           <PanelScope/>
@@ -71,16 +53,24 @@ const topics=[
         if (!active) panel.querySelectorAll('details').forEach(detail => detail.open = false);
       }
     }));
-    function openNGS(){
-      if (location.hash === '#ngs') {
-        choices[2].click();
-        document.getElementById('compare').scrollIntoView({behavior:'instant'});
-      }
+    const section = document.getElementById('compare');
+    const hashes = ['#biopsy','#multiplex','#ngs'];
+    function deepLink(){
+      const index = hashes.indexOf(location.hash);
+      if(index<0)return;
+      choices[index].click();
+      section.scrollIntoView({behavior:'instant'});
     }
-    window.addEventListener('hashchange',openNGS);
-    openNGS();
+    root.querySelector('[data-next-case]').addEventListener('click',()=>{
+      choices[1].click();
+      choices[1].focus({preventScroll:true});
+      section.scrollIntoView({behavior:'instant'});
+    });
+    window.addEventListener('hashchange',deepLink);
+    deepLink();
   })();
 </script>
+<script is:inline set:html={inlineStories}></script>
 <style>
   #compare{padding-block:clamp(48px,5vw,78px);scroll-margin-top:0}
   h2{margin-bottom:clamp(24px,3vw,40px)}
@@ -96,31 +86,11 @@ const topics=[
   button[aria-pressed=true] small{color:#b8e4ef}
   button[aria-pressed=true] :global(svg){color:#89f3db}
   article{padding:6px 0 0;max-width:700px}
-  h3{font-size:clamp(23px,2.1vw,31px);letter-spacing:-.035em;margin-bottom:12px}
-  article p{margin:0;line-height:1.55}
-  .caption{font-size:13px;color:var(--muted)}
-  .stats,.rack{margin:20px 0 13px}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .stats div{display:flex;flex-direction:column;padding:16px 22px 18px;border-radius:10px;background:#eef4f9}
-  .stats div:first-child{background:#e1f7f3;color:#006d60}
-  .stats b{font-size:clamp(32px,3.1vw,44px);line-height:1.26;font-weight:600;letter-spacing:-.048em}
-  .stats span,.row,.policy strong{font-weight:610;letter-spacing:-.02em}
-  .stats small{font-size:12px;color:var(--muted)}
-  .rack{background:#f0f6fa;padding:6px 20px;border-radius:10px}
-  .row{display:grid;grid-template-columns:1.25fr 1fr .62fr;gap:10px;padding:15px 0;align-items:center}
-  .row+.row{border-top:1px solid #d3e1e9;color:#007366}
-  .row b{text-align:right;font-size:20px;letter-spacing:-.04em}
-  .tubes{display:flex;gap:9px}
-  .tubes i{width:16px;height:36px;clip-path:polygon(0 0,100% 0,100% 10%,87% 10%,87% 72%,50% 100%,13% 72%,13% 10%,0 10%);background:linear-gradient(#486d8a 12%,#c1d5e4 12% 50%,#5e88a7 50%)}
-  .row+.row i{background:linear-gradient(#007062 12%,#9edfd3 12% 50%,#008377 50%)}
-  @media(prefers-reduced-motion:no-preference){.tubes i{animation:appear .34s calc(var(--i,6)*.12s) both}@keyframes appear{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}}
   @media(min-width:791px){.choices{position:sticky;top:calc(var(--header-h) + 25px)}}
-  details{margin-top:14px;font-size:14px}summary{color:var(--brand);cursor:pointer;font-weight:590}
-  details p{margin-top:10px}.links,.platforms,.platforms a{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
-  .links{margin-top:9px;font-weight:550}.links a:hover,.platforms a:hover{text-decoration:underline}
+  .platforms,.platforms a{display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap}
   .platforms{border-top:1px solid var(--line);margin-top:32px;padding-top:23px;font-size:.935rem;color:var(--muted)}
   .platforms a{gap:6px;font-weight:600}
-  @media(max-width:960px){.compare-body{grid-template-columns:34% 63%;gap:3%}button{padding:18px 12px}button small{font-size:13px}.stats div{padding:14px}.row{font-size:14px}.row b{font-size:17px}.tubes{gap:5px}}
-  @media(max-width:790px){.compare-body{grid-template-columns:1fr;gap:20px}.choices{gap:5px}.choices button{padding:13px 15px;border:1px solid var(--line);border-radius:8px}.choices button span{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}button :global(svg){display:none}button b{font-size:15px;line-height:1.25}button small{font-size:12px;text-align:right}.stats div{padding:12px}.stats span{font-size:14px;line-height:1.25;margin:4px 0}.stats small{font-size:11px;line-height:1.4}.platforms{font-size:14px}.rack{padding:6px 12px}.row{grid-template-columns:1.2fr 1fr .7fr;gap:6px;line-height:1.35}.row b{font-size:16px}.tubes{gap:4px}.tubes i{width:13px;height:30px}}
-  @media(max-width:440px){.choices button{padding:12px}.choices button span{display:grid;grid-template-columns:1.1fr 1fr}.platforms span{width:100%}button small{font-size:11.5px}.stats b{font-size:28px}.tubes{gap:2px}.tubes i{width:11px}.row b{font-size:14px}.row{font-size:13px}}
+  @media(max-width:960px){.compare-body{grid-template-columns:34% 63%;gap:3%}button{padding:18px 12px}button small{font-size:13px}}
+  @media(max-width:790px){.compare-body{grid-template-columns:minmax(0,1fr);gap:20px}.choices{gap:5px}.choices button{padding:13px 15px;border:1px solid var(--line);border-radius:8px}.choices button span{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}button :global(svg){display:none}button b{font-size:15px;line-height:1.25}button small{font-size:12px;text-align:right}.platforms{font-size:14px}}
+  @media(max-width:440px){.choices button{padding:12px}.choices button span{display:grid;grid-template-columns:1.1fr 1fr}.platforms span{width:100%}button small{font-size:11.5px}}
 </style>

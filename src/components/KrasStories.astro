@@ -1,0 +1,118 @@
+---
+import {legacyFile} from '../data/site';
+import {graphic} from '../illustrations/kras.js';
+interface Props { kind:'sample'|'tubes' }
+const {kind}=Astro.props;
+const biopsy=kind==='sample';
+---
+<div class="story">
+  {biopsy ? <>
+    <h3>When tumor cells are scarce</h3>
+    <p>A needle biopsy can capture different proportions of tumor and non-tumor cells. When few cells carry a KRAS variant, its signal can be hard to detect by conventional Sanger sequencing.</p>
+  </> : <>
+    <h3>Five variants. One detection tube.</h3>
+    <p>A small biopsy or tissue section may yield little DNA. Separate tests can use up limited material. TrimGen GP06 screens five KRAS codon 61 variants together.</p>
+  </>}
+  <figure data-scene={kind}>
+    <div class="cap"><span>{biopsy?'KRAS  ·  Sample composition':'KRAS codon 61  ·  GP06'}</span><button type="button" data-replay aria-label={biopsy?'Replay biopsy illustration':'Replay tube comparison'}>↻ Replay</button></div>
+    <div class="drawing" set:html={graphic(kind,4.3)}/>
+    {biopsy && <label class="slider"><span>Tumor center</span><input type="range" min="0" max="100" value="100" aria-label="Illustrative sampling position from tumor center to edge"/><span>Tumor edge</span></label>}
+    <figcaption>{biopsy?'Sampling illustration only. Tumor cell percentage and variant allele fraction (VAF) are distinct measures.':'Two alternative formats for one specimen. Colors represent targets, not findings in a patient. Each label shows the amino acid change and resulting codon.'}</figcaption>
+  </figure>
+  {biopsy ? <>
+    <h4>Reported KRAS detection levels</h4>
+    <div class="levels">
+      <div><strong>1–2%</strong><span>Mutector™ KRAS</span><small>Manufacturer-reported</small></div>
+      <div><strong>15–20%</strong><span>Conventional Sanger</span><small>Typical literature range</small></div>
+    </div>
+    <p class="fine">These mutant allele fractions come from separate sources. They describe analytical sensitivity, not accuracy rates or a head-to-head comparison.</p>
+    <p class="info"><b>How STA™ identifies variants.</b> TrimGen reports sequencing-like accuracy. STA™ uses selective primer extension to enrich the mutation signal. Capillary electrophoresis separates fragments so the lab can read both fragment size and dye color.</p>
+    <details>
+      <summary>Accuracy, detection limits and sources</summary>
+      <p>Sanger sequencing is a long-standing reference method. STA™ uses targeted primer extension and fragment analysis on a capillary sequencer. The figures above do not establish higher accuracy or a 95% limit of detection for each variant.</p>
+      <p>Tumor content, the fraction of tumor cells carrying the variant and gene copy number can all affect VAF. The schematic shows two possible sampling locations, without predicting a test result.</p>
+      <div class="links">
+        <a href="https://www.trimgen.com/products/kras-mutation-detection-reagent-kit" target="_blank" rel="noopener">TrimGen KRAS data ↗</a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3741083/" target="_blank" rel="noopener">Sanger sensitivity ↗</a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5680209/" target="_blank" rel="noopener">Low variant fractions ↗</a>
+        <a href="/technology/sta">STA™ technology →</a>
+      </div>
+    </details>
+    <button type="button" class="next" data-next-case>See how one specimen can cover five variants →</button>
+  </> : <>
+    <p class="info"><b>Preserve options for follow-up testing.</b> Multiplex detection can reduce the need to split limited material. How much DNA remains depends on each assay’s input requirements.</p>
+    <div class="batch" data-batch>
+      <div class="cap">
+        <h4>Patient samples</h4>
+        <div class="picker" role="group" aria-label="Patient samples">
+          {[1,10,24].map(n=><button type="button" data-n={n} aria-pressed={n===10?'true':'false'}>{n}</button>)}
+        </div>
+      </div>
+      <div class="racks">
+        {['Singleplex model','GP06 multiplex'].map((name,i)=><div><span>{name}</span><strong data-total>{i?'10 tubes':'50 tubes'}</strong>
+          <div class="mini" aria-hidden="true"></div></div>)}
+      </div>
+      <div class="saving" aria-live="polite" aria-atomic="true">
+        <b data-saved>40 fewer detection tubes</b><span data-cost></span>
+      </div>
+      <p class="fine">Model assumes one specimen per patient and one separate detection tube per target for singleplex PCR. Excludes controls, replicates and other workflow steps.</p>
+      <details>
+        <summary>Estimate tube costs for your lab</summary>
+        <label class="price">Price per empty tube (USD)<input type="number" min="0" step="any" placeholder="USD" inputmode="decimal" data-price/></label>
+        <p data-breakdown aria-live="polite">Enter your lab’s price to compare costs.</p>
+        <p class="fine">Assumes the same unit price for both formats. This estimate excludes reagents, labor and instrument costs. It does not predict total testing costs.</p>
+      </details>
+    </div>
+    <details>
+      <summary>Target coverage and documentation</summary>
+      <p>GP06 covers five KRAS codon 61 nucleotide variants. Two encode Q61H (CAT and CAC). The other three encode Q61R, Q61L and Q61E. One tube refers to the detection reaction only. Some PCR assays also multiplex targets.</p>
+      <div class="links">
+        <a href={legacyFile('GP06 KRAS 61 Manual V1.4.pdf')+'#page=4'} target="_blank" rel="noopener">GP06 manual · p. 4 ↗</a>
+        <a href={legacyFile('KRAS Codon 61 Controls_0.jpg')} target="_blank" rel="noopener">Control data ↗</a>
+        <a href="/products/kras">KRAS kits →</a>
+      </div>
+    </details>
+  </>}
+</div>
+<style>
+  h3{font-size:clamp(23px,2.1vw,31px);letter-spacing:-.035em;margin-bottom:12px}
+  h4{font-size:18px;margin:0;font-weight:630}
+  p{margin:0;line-height:1.54}
+  figure{margin:20px 0 22px;background:radial-gradient(ellipse at 70% 65%,#123853,#072338 78%);border-radius:14px;overflow:hidden;color:#d9eaf4}
+  .cap,.slider,.price,.saving{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  figure .cap{padding:11px 21px;border-bottom:1px solid #b0d7e525;font-weight:580;letter-spacing:.005em;font-size:14px}
+  button{font:inherit;font-weight:600;border:0;background:none;color:var(--brand);cursor:pointer;padding:0}
+  .cap [data-replay]{font-size:14px;color:#86f2db;padding:4px 0}
+  [data-replay]:hover,.links a:hover,summary:hover,.next:hover{text-decoration:underline;text-underline-offset:4px}
+  .drawing{padding:12px 12px 0}.drawing :global(svg){width:100%;height:auto;display:block}
+  .slider{padding:10px 22px 8px;font-size:13px;color:white;flex-wrap:nowrap}
+  .slider input{width:100%;flex:1;min-width:40px;cursor:pointer;accent-color:#74edd7;margin:0;height:24px}
+  figcaption{font-size:12.5px;line-height:1.48;padding:10px 22px 17px;color:#bcd6e4}
+  .levels,.racks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .levels{margin:12px 0}
+  .levels>div,.racks>div{display:grid;align-content:start;background:#eef4f9;border-radius:10px;padding:13px 18px 16px;line-height:1.4}
+  .levels>div:first-child,.racks>div:last-child{background:#dff7f2;color:#006b60}
+  .levels strong{font-size:clamp(28px,3.1vw,42px);font-weight:600;letter-spacing:-.05em}
+  .levels span,.racks span{font-size:15px;font-weight:610;letter-spacing:-.02em}
+  .levels small{font-size:12px;color:var(--muted);margin-top:4px}
+  .fine{font-size:13px;color:var(--muted)}
+  .info{font-size:15px;margin:15px 0}
+  .info b{font-weight:620;color:var(--ink)}
+  details{margin-top:14px;font-size:14px}summary{color:var(--brand);cursor:pointer;font-weight:590}
+  details p{margin:10px 0 0}
+  .links{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:10px;font-weight:550}
+  .next{font-size:15px;text-align:left;padding:15px 0 0;border-top:1px solid var(--line);width:100%;margin-top:18px}
+  .batch{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:19px}
+  .picker{display:flex;background:#eef4f9;border-radius:22px;padding:3px;gap:2px}
+  .picker button{padding:6px 14px;font-size:14px;min-width:43px;border-radius:30px;color:var(--ink)}
+  .picker button[aria-pressed=true]{background:#073658;color:white}
+  .picker button:hover:not([aria-pressed=true]){background:#dbe7f0}
+  .racks{margin:16px 0 14px}.racks strong{font-size:clamp(23px,2.2vw,31px);font-weight:600;letter-spacing:-.038em}
+  .mini{display:flex;gap:7px 10px;flex-wrap:wrap;margin-top:12px}
+  .mini :global(span){display:flex;gap:2px}
+  .mini :global(i){width:6px;height:17px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 14%,85% 14%,85% 73%,50% 100%,15% 73%,15% 14%,0 14%)}
+  .saving{margin-bottom:7px;color:#00685c;font-size:17px;letter-spacing:-.022em;gap:5px}.saving b{font-weight:650}
+  .price{margin-top:12px;justify-content:flex-start}
+  .price input{max-width:104px;font:inherit;padding:6px 10px;border:1px solid #9db7cb;border-radius:6px;color:var(--ink);background:white}
+  @media(max-width:600px){.story{font-size:15px}figure{margin:16px 0}.drawing{padding:7px 0 0}figure .cap{padding:9px 14px;font-size:12px}.cap [data-replay]{font-size:12px}.slider{padding:4px 13px;gap:8px;font-size:12px}figcaption{font-size:11.5px;padding:9px 13px 14px}.levels,.racks{gap:7px}.levels>div,.racks>div{padding:11px}.levels small{font-size:11px}.levels span,.racks span{font-size:13px}.fine{font-size:12px}.picker button{min-width:34px;padding:5px 10px}.batch h4{font-size:16px}.mini{gap:6px}.mini :global(i){width:4px;height:13px}.mini :global(span){gap:1px}}
+</style>

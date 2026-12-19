@@ -1,6 +1,10 @@
-# TrimGen V3.4 · KRAS comparison
+# TrimGen V3.5 · Florida Medicaid claims
 
-Open index.html in the review package. The home page supports #biopsy, #multiplex and #ngs to select a comparison. The prior NGS section, catalog and research-use notice are unchanged.
+Open index.html in the review package. The home page supports #biopsy, #multiplex and #ngs to select a comparison. The NGS panel features the Florida Medicaid managed care survey and three expandable sections. Product pages, original assets and the other comparisons are unchanged.
+
+## Claims data
+
+The first graphic shows an approximate share of initial denials among biomarker claims. The second shows the share of those denials attributed to missing prior authorization. Both use FY 2023–24 plan survey data. Neither measures the rate of final nonpayment, the rate for NGS alone, or relative reimbursement by assay platform. The 2025 AHCA report links point to PDF pages 4 and 11 (Table 6). The chart animation honors reduced-motion preferences. Prior evidence and links remain in the expandable sections.
 
 The needle, tissue sample, variant markers and tube counts are illustrations. GP06 coverage and the single detection tube format follow the TrimGen GP06 v1.4 manual, page 4. Two of the five nucleotide variants encode Q61H. The KRAS 1–2% figure is manufacturer-reported at family level. It is not a clinical accuracy rate or a GP06-specific 95% limit of detection. The clinical literature and manufacturer sources are linked in the page.
 
@@ -30,3 +34,5 @@ node tools/local-preview.mjs
 Keep the preview folder intact. Literature and external policy links require internet access. The quote form is not connected to a live endpoint.
 
 The two animation panels are in src/components/KrasStories.astro. The vector drawings in src/illustrations/kras.js are shared with the GIF renderer. To regenerate the presentation GIFs, use node tools/render-review.mjs --full and then run python3 tools/review-gifs.py with Pillow available. The renderer uses sharp from Astro's dependency tree. Generated frames are stored in frames/ and animations in review-gifs/.
+
+Run `node tools/render-coverage.mjs` for the standalone Florida Medicaid review graphic in SVG, PNG and GIF formats.

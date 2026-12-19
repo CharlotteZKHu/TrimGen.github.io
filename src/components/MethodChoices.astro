@@ -8,7 +8,7 @@ const inlineStories='(() => {'+drawings.replace(/export \{[^}]+\};/,'')+'\n'+rev
 const topics=[
  ['Sanger sequencing','Sensitivity & variant identification'],
  ['Singleplex PCR','Specimen use & lab costs'],
- ['Broad-panel NGS','Coverage & clinical utility']
+ ['Broad-panel NGS','Coverage & prior authorization']
 ];
 ---
 <section id="compare" aria-labelledby="compare-title">
@@ -54,11 +54,22 @@ const topics=[
       }
     }));
     const section = document.getElementById('compare');
+    // Keep the evidence in view when arriving from a longer comparison.
+    const alignCoverage = () => {
+      const mobile = matchMedia('(max-width:790px)').matches;
+      const anchor = mobile ? choices[2] : document.getElementById('method-2');
+      anchor.scrollIntoView({behavior:'instant',block:'start'});
+    };
+    choices[2].addEventListener('click',()=>{
+      const box = document.getElementById('method-2').querySelector('figure').getBoundingClientRect();
+      if(box.top<70 || box.bottom>innerHeight)alignCoverage();
+    });
     const hashes = ['#biopsy','#multiplex','#ngs'];
     function deepLink(){
       const index = hashes.indexOf(location.hash);
       if(index<0)return;
       choices[index].click();
+      if(index===2 && matchMedia('(max-width:790px)').matches){alignCoverage();return}
       section.scrollIntoView({behavior:'instant'});
     }
     root.querySelector('[data-next-case]').addEventListener('click',()=>{
@@ -72,6 +83,7 @@ const topics=[
 </script>
 <script is:inline set:html={inlineStories}></script>
 <style>
+  #method-2,#choice-2{scroll-margin-top:calc(var(--header-h) + 12px)}
   #compare{padding-block:clamp(48px,5vw,78px);scroll-margin-top:0}
   h2 span{color:#007b70;display:inline-block}
   h2{margin-bottom:clamp(24px,3vw,40px)}

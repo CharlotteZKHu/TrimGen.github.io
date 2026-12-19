@@ -1,3 +1,4 @@
+import {estimate,defaults,integer,duration,dollars} from '../src/illustrations/costs.js';
 import fs from 'node:fs';
 import sharp from 'sharp';
 import {graphic} from '../src/illustrations/kras.js';
@@ -19,21 +20,29 @@ for(const kind of ['sample','tubes']){
  }}
 fs.mkdirSync('frames/batch',{recursive:true});
 const text=(x,y,s,size,color='#fff',weight=600)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="middle">${s}</text>`;
-for(let i=0;i<=50;i++){
- const n=Math.min(10,1+Math.floor(i/5)),fraction=Math.min(1,(i%5+1)/4);
- let s=`<svg xmlns="http://www.w3.org/2000/svg" width="764" height="560" font-family="Arial, sans-serif"><rect width="764" height="560" fill="#072338"/>`;
- s+=text(382,37,'TrimGen   /   KRAS CODON 61   /   GP06',18,'#83f4de')+text(382,91,'Five targets per specimen',37)+text(382,132,n+(n===1?' patient sample':' patient samples'),25,'#aecde3');
- s+=text(200,184,'Singleplex PCR',24)+text(564,184,'TrimGen GP06',24,'#83f4de');
- s+=text(200,219,'One tube per target',18,'#b7d8e8',400)+text(564,219,'One tube per sample',18,'#b7d8e8',400);
- for(const [x,c,count] of [[200,'#96bcd4',5],[564,'#67efcf',1]]){
- for(let j=0;j<n;j++)for(let k=0;k<count;k++){
- const a=x-130+65*(j%5)+(k-(count-1)/2)*10,b=250+Math.floor(j/5)*50;
- const w=j===n-1&&i<50?fraction:1;
- s+=`<g transform="translate(${a} ${b-8*(1-w)})" opacity="${w}"><path d="M-4 0H4V3H3V23L0 30L-3 23V3H-4Z" fill="${c}"/></g>`;
+const volumes=[100,1000,5000,10000];
+const colors=['#5ce7cb','#7dbcff','#ffd68e'];
+for(let i=0;i<=60;i++){
+ const index=Math.min(2,Math.floor(i/20));
+ const t=Math.min(1,Math.max(0,((i-20*index)-5)/15));
+ const fraction=t*t*(3-2*t);
+ const samples=Math.round((volumes[index]+fraction*(volumes[index+1]-volumes[index]))/10)*10;
+ const {fewer,components,gross,hours}=estimate({...defaults,samples});
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="764" height="670" font-family="Arial, sans-serif"><rect width="764" height="670" fill="#072338"/>`;
+ s+=text(382,39,'TrimGen   /   KRAS CODON 61   /   GP06',18,'#83f4de')+text(382,94,'Five targets. One detection tube.',36);
+ s+=text(382,148,integer(samples)+' samples per year',26,'#d8eaf7');
+ const offset=43+678*samples/10000;
+ s+=`<path d="M43 176H721" stroke="#345972" stroke-width="7" stroke-linecap="round"/><path d="M43 176H${offset}" stroke="#69ecd2" stroke-width="7" stroke-linecap="round"/><circle cx="${offset}" cy="176" r="10" fill="#6dedcf" stroke="white" stroke-width="3"/>`;
+ s+=text(382,219,integer(samples*5)+' singleplex tubes   →   '+integer(samples)+' GP06 detection tubes',21,'#cfdfec',400);
+ s+='<rect x="32" y="247" rx="16" width="700" height="297" fill="#10344d"/>';
+ s+=text(382,285,'Annual value of fewer setups at singleplex rates',21,'#cde2ef',500)+text(382,353,dollars(gross),56,'#7df2d7')+text(382,394,integer(fewer)+' fewer tubes   ·   '+duration(hours)+' of setup time',21);
+ let x=62;
+ for(let c=0;c<3;c++){
+ const w=640*components[c]/gross;
+ s+=`<rect x="${x}" y="422" width="${w}" height="11" fill="${colors[c]}"/>`;
+ x+=w;
+ s+=text(158+c*224,472,['Reagents','Labor','Tubes'][c],19,colors[c])+text(158+c*224,511,dollars(components[c]),26);
  }
- s+=text(x,383,(count*n)+(count*n===1?' tube':' tubes'),32,c);
- }
- s+='<path d="M382 170V395M46 411H718" stroke="#315872"/>';
- s+=text(382,459,(4*n)+' fewer detection tubes',31,'#84f3da')+text(382,505,'Illustrative model for one specimen per patient. Detection step only.',18,'#c9dfed',400)+text(382,531,'Controls, replicates and other steps are excluded.',18,'#c9dfed',400);
+ s+=text(382,583,'Illustration per singleplex setup',18,'#dbf0ff')+text(382,612,'$0.568 master mix  +  $0.064 tube  +  15 sec at $30.26/hour',18,'#c8dfec',400)+text(382,643,'Gross value only. Net savings require GP06 pricing and workflow costs.',17,'#c8dfec',400);
  await sharp(Buffer.from(s+'</svg>')).png().toFile('frames/batch/'+String(i).padStart(3,'0')+'.png')
 }

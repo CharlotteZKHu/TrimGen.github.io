@@ -10,5 +10,6 @@ for name in ['sample','tubes','batch']:
     colors=both.quantize(250)
     sequence=[f.quantize(palette=colors,dither=0) for f in frames]
     delays=[90 if name=='sample' else 75]*(len(sequence)-1)+[2600]
-    if name=='batch':delays[0]=500
+    if name=='batch':
+        for index in (0,20,40):delays[index]=1700
     sequence[0].save(out/(name+'.gif'),save_all=True,loop=0,append_images=sequence[1:],duration=delays,optimize=True,disposal=1)

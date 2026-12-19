@@ -1,0 +1,142 @@
+---
+import {defaults,estimate,dollars,duration,integer} from '../illustrations/costs.js';
+import costs from '../illustrations/costs.js?raw';
+import ui from '../illustrations/calculator.js?raw';
+const script='(()=>{'+costs.replace(/export \{[^}]+\};/,'')+'\n'+ui+'})();';
+const n=defaults.samples;
+const initial=estimate({...defaults,kit:null,gpSeconds:null});
+const rates=[
+  ['mix','Singleplex reagents ($/reaction)',defaults.mix],
+  ['tube','Empty tube ($/tube)',defaults.tube],
+  ['wage','Labor rate ($/hour)',defaults.wage],
+  ['seconds','Setup time (sec/tube)',defaults.seconds]
+] as const;
+const quote=[
+  ['kit','GP06 price ($/kit)',undefined],
+  ['usable','Usable samples per kit',defaults.usable],
+  ['gpSeconds','GP06 setup (sec/sample)',undefined],
+  ['extraGP','Other GP06 costs ($/sample)',defaults.extraGP],
+  ['extraPCR','Other PCR costs ($/sample)',defaults.extraPCR]
+] as const;
+---
+<section data-budget aria-labelledby="cost-heading">
+  <header><h4 id="cost-heading">What do fewer setups mean for your lab?</h4><button type="button" data-reset>Reset all</button></header>
+  <label class="volume">KRAS samples per year
+    <input class="num" type="number" inputmode="numeric" min="1" max="10000" step="1" name="samples" required value={n}/>
+  </label>
+  <input aria-label="Adjust annual KRAS sample volume" type="range" min="1" max="10000" step="1" value={n}/>
+  <div class="presets" role="group" aria-label="Annual sample volume presets">
+    {[10,100,1000,5000,10000].map(k=><button type="button" data-volume={k} aria-pressed={n===k?'true':'false'}>{integer(k)}</button>)}
+  </div>
+  <p hidden data-error role="alert">Enter 1 to 10,000 whole samples and a nonnegative number in each rate field.</p>
+  <div class="counts">
+    {['Singleplex PCR','TrimGen GP06'].map((title,i)=><div>
+      <b>{title}</b>
+      <div class="rack" aria-hidden="true">{Array.from({length:i?1:5},()=><i></i>)}</div>
+      <strong data-out={i?'multi':'single'}>{integer(n*(i?1:5))}</strong> tubes
+    </div>)}
+  </div>
+  <div class="value">
+    <div class="hero" aria-live="polite" aria-atomic="true">
+      <div>Annual setup value <strong data-out="gross">{dollars(initial.gross)}</strong></div>
+      <div class="secondary">
+        <span><b data-out="count">{integer(initial.fewer)}</b> fewer detection tubes</span>
+        <span><b data-out="time">{duration(initial.hours)}</b> of setup time</span>
+      </div>
+    </div>
+    <div class="bar" aria-hidden="true">{initial.components.map((v:number,i:number)=><i data-segment={i} style={'width:'+100*v/initial.gross+'%'}></i>)}</div>
+    <div class="parts">{['Reagents','Labor','Tubes'].map((t,i)=><div><span>{t}</span><b data-part>{dollars(initial.components[i])}</b></div>)}</div>
+    <p>Four fewer setups per sample, valued at singleplex rates. This is a gross estimate. Net savings depend on your GP06 quote and workflow.</p>
+  </div>
+  <h5>Use your lab’s rates</h5>
+  <div class="fields">
+    {rates.map(([name,title,v])=><label>{title}<input class="num" type="number" inputmode="decimal" name={name} min="0" step="any" required value={v}/></label>)}
+  </div>
+  <p class="fine">Defaults use U.S. list prices and a median hourly wage. Reagents cover master mix only. The 15-second handling time is an example. Adjust it for batching or automation.</p>
+  <details data-quote>
+    <summary>Compare costs with your GP06 quote</summary>
+    <p>Enter a kit price and GP06 hands-on time. Adjust the usable yield and add any other costs per sample for each method.</p>
+    <div class="fields">
+      {quote.map(([name,title,v])=><label>{title}<input class="num" type="number" inputmode={name==='usable'?'numeric':'decimal'} name={name} min={name==='usable'?1:0} max={name==='usable'?32:undefined} step={name==='usable'?1:'any'} required value={v} placeholder={v===undefined?'Enter value':undefined}/></label>)}
+    </div>
+    <p data-note role="status">Complete all fields to see the annual difference. Use 1–32 samples per kit and nonnegative prices and times.</p>
+    <div data-results hidden aria-live="polite">
+      <div>Singleplex PCR <b data-out="pcr"></b></div>
+      <div>TrimGen GP06 <b data-out="gp"></b></div>
+      <strong data-out="net"></strong>
+    </div>
+    <p class="fine">Each kit contains 32 reactions. Costs are prorated by usable sample yield. Both methods use the same tube price and wage. Include any additional labor, controls, consumables and instrument costs once, without double-counting kit contents.</p>
+    <a href="/contact?subject=Quote%20request">Request a GP06 quote →</a>
+  </details>
+  <details>
+    <summary>Market prices and calculation</summary>
+    <p><b>Singleplex master mix.</b> <a href="https://www.neb.com/luna/~/link.aspx?_id=97C99421105F4399BFD7C6CEE58A513A&amp;_z=z" target="_blank" rel="noopener">NEB M3004L ↗</a> lists at $284 for 500 reactions ($0.568 each). For context, <a href="https://azuragenomics.com/products/azuraquant-probe-fast-qpcr-mix-nr" target="_blank" rel="noopener">AzuraQuant ↗</a> lists at $70 for 100. The default excludes primers and probes. Replace it with your reagent cost per reaction.</p>
+    <p><b>Labor.</b> The <a href="https://www.bls.gov/OOH/healthcare/clinical-laboratory-technologists-and-technicians.htm" target="_blank" rel="noopener">U.S. Bureau of Labor Statistics ↗</a> reports $30.26 per hour for clinical laboratory technologists and technicians (May 2025 median, excluding benefits). Hands-on time represents staff capacity. Payroll may stay the same.</p>
+    <p><b>Empty tubes.</b> $0.064 is the rounded mean of two U.S. prices per 1,000 individual 0.2 mL flat-cap tubes, <a href="https://www.rpicorp.com/products/laboratory-equipment/micro-tubes/ultraflux-pcr-tube-0-2ml-1000-cs.html" target="_blank" rel="noopener">RPI $62.15 ↗</a> and <a href="https://www.stellarscientific.com/seemore-0-2ml-optically-clear-pcr-tube-with-frosted-flat-cap-rnase-and-dnase-free-1000-cs/" target="_blank" rel="noopener">Stellar Scientific $66.00 ↗</a>.</p>
+    <p><b>Annual setup value.</b> Five singleplex reactions versus one GP06 detection tube gives four fewer setups per sample. Multiply that count by the sum of reagents, one tube and hands-on seconds × hourly wage ÷ 3,600. This model assumes time scales linearly and excludes controls, replicates and other workflow steps.</p>
+    <p><b>Quote comparison.</b> The separate comparison uses five singleplex setup costs versus the prorated GP06 kit cost, one tube and GP06 setup labor. It adds each method’s other costs and multiplies by annual sample volume. Actual costs depend on purchasing terms and workflow.</p>
+  </details>
+</section>
+<script is:inline set:html={script}></script>
+<style>
+section{border-block:1px solid var(--line);padding:24px 0;font-variant-numeric:tabular-nums}
+header,.volume,.hero,[data-results] div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h4,h5{margin:0;letter-spacing:-.03em;line-height:1.22;font-weight:620}
+h4{font-size:clamp(20px,1.7vw,24px);max-width:83%}h5{margin:22px 0 12px;font-size:18px}
+button,summary,a{font:inherit;cursor:pointer;font-size:14px;color:var(--brand);font-weight:600}
+button{border:0;background:none;padding:6px 0;white-space:nowrap}
+header button:hover,summary:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+.volume{font-size:16px;font-weight:600;margin:23px 0 2px}
+.num{font:inherit;font-size:16px;width:100%;min-width:0;color:var(--ink);padding:8px 10px;border-radius:8px;border:1px solid #aec5d5;background:white;line-height:1.3;font-variant-numeric:tabular-nums}
+.volume input{max-width:105px;text-align:right;color:#00695d;background:#effaf7;font-weight:650;font-size:18px}
+.num[aria-invalid=true]{border-color:#b43e27}
+input[type=range]{--fill:10%;width:100%;height:36px;display:block;margin:0;cursor:pointer;accent-color:#007b70;appearance:none;background:linear-gradient(to right,#008674 var(--fill),#dbe7ef var(--fill)) center/100% 6px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border-radius:50%;background:#008674;box-shadow:0 1px 5px #08293c40;border:3px solid white}
+input[type=range]::-moz-range-thumb{background:#008674;border:3px solid white;border-radius:50%}
+.presets{display:flex;gap:6px;margin-bottom:16px}
+.presets button{flex:1;background:#edf4f9;color:#183d59;border-radius:7px}
+.presets button:hover{background:#dcebef}
+.presets button[aria-pressed=true]{color:white;background:#073658}
+.counts,.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.counts>div{border-radius:11px;padding:14px 18px;background:#eff5f9;color:#20415b;font-size:14px}
+.counts>div+div{background:#def6ef;color:#00675b}
+.counts strong{font-weight:620;letter-spacing:-.04em;font-size:26px;line-height:1.2}
+.counts b{font-size:15px;font-weight:600}
+.rack{display:flex;gap:4px;margin:10px 0}
+.rack i{width:calc(20% - 3.2px);background:currentColor;height:7px;border-radius:2px}
+.value{margin:12px 0 8px;background:linear-gradient(110deg,#08273d,#0d3b53);color:#d0e7f4;border-radius:13px;padding:22px 24px;overflow-wrap:anywhere}
+.hero{flex-wrap:wrap;font-size:14px}
+.hero strong{display:block;letter-spacing:-.046em;font-size:clamp(32px,3.1vw,45px);font-weight:600;color:#81f4da;line-height:1.22}
+.secondary{display:grid;gap:5px;font-size:14px}.secondary b{font-size:17px;color:white;font-weight:620}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.parts div,.bar i{--color:#62e5c8}
+.parts div:nth-child(2),.bar i:nth-child(2){--color:#76bfff}
+.parts div:nth-child(3),.bar i:nth-child(3){--color:#f4cf88}
+.bar{display:flex;margin:20px 0 13px;height:10px;border-radius:10px;overflow:hidden;background:#204359}
+.bar i{background:var(--color)}
+.parts b{display:block;color:white;font-size:clamp(16px,1.4vw,19px);font-weight:580}
+.parts span{display:flex;gap:6px;font-size:13px;align-items:center}
+.parts span::before{content:'';background:var(--color);width:8px;height:8px;border-radius:50%}
+.value p,.fine,[data-note],[data-error]{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.value p{border-top:1px solid #ffffff26;color:#c3dbea;padding-top:12px}
+[data-error]{color:#a93024;margin-bottom:8px}
+.fields label{display:flex;flex-direction:column;justify-content:space-between;font-size:14px;gap:6px;color:#294761;line-height:1.36}
+details{margin-top:15px;font-size:14px;line-height:1.55}
+details .fields{margin-top:12px}
+details p{margin:10px 0 0}details>a{display:inline-block;margin-top:10px}
+[data-results]{margin-top:16px;background:#e4f7f2;color:#00695d;padding:14px;border-radius:9px;overflow-wrap:anywhere}
+[data-results].higher{color:#754414;background:#fff4e1}
+[data-results] strong{display:block;border-top:1px solid #243d5020;margin-top:9px;padding-top:9px;font-size:16px}
+@media(max-width:600px){
+  .volume{font-size:14px}.volume input{max-width:92px}
+  .presets{gap:4px}.presets button{font-size:12px;padding:9px 0}
+  .counts,.fields{gap:10px}
+  .counts>div{font-size:12px;padding:12px}.counts b{font-size:13px}
+  .counts strong{font-size:23px}
+  .value{padding:16px}.parts b{font-size:15px}.parts span{font-size:12px}
+  .secondary{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px}.secondary b{font-size:15px}
+  .hero,.fields label{font-size:13px}.hero{gap:6px}.bar{margin:14px 0 10px}
+  .value p,.fine{font-size:12px}.parts{gap:4px}
+}
+@media(max-width:390px){.parts b{font-size:13px}.value{padding:12px}.fields label{font-size:12px}}
+</style>

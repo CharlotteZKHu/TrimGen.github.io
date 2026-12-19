@@ -48,27 +48,3 @@ for(const figure of document.querySelectorAll('[data-scene]')){
     observer.observe(figure);
   }
 }
-const batch=document.querySelector('[data-batch]');
-const price=batch.querySelector('[data-price]');
-const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
-let patients=10;
-function cost(){
-  const v=price.valueAsNumber;
-  const valid=price.validity.valid&&Number.isFinite(v)&&v>=0&&Number.isFinite(v*5*patients);
-  batch.querySelector('[data-cost]').textContent=valid?fmt.format(4*patients*v)+(v?' less in tube costs':' cost difference'):'';
-  batch.querySelector('[data-breakdown]').textContent=valid?'Singleplex model '+fmt.format(5*patients*v)+'  ·  GP06 '+fmt.format(patients*v):price.value||price.validity.badInput?'Enter a valid, nonnegative price.':'Enter your lab’s price to compare costs.';
-}
-function update(){
-  for(const b of batch.querySelectorAll('[data-n]'))b.setAttribute('aria-pressed',String(Number(b.dataset.n)===patients));
-  batch.querySelectorAll('[data-total]').forEach((node,i)=>{
-    const count=i?1:5;
-    node.textContent=count*patients+(count*patients===1?' tube':' tubes');
-    node.nextElementSibling.innerHTML=('<span>'+'<i></i>'.repeat(count)+'</span>').repeat(patients);
-  });
-  batch.querySelector('[data-saved]').textContent=(4*patients)+' fewer detection tubes';
-  cost();
-}
-batch.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>{patients=Number(b.dataset.n);update()}));
-price.addEventListener('input',cost);
-batch.querySelector('[data-reset]').addEventListener('click',()=>{price.value=price.defaultValue;cost()});
-update();

@@ -1,6 +1,6 @@
 ---
 import {tracePath} from '../../scripts/trace';
-import {legacyFile} from '../../data/site';
+import ImagePopup from '../ImagePopup.astro';
 const W=540,H=194;
 const peaks=[
   {x:.11,h:.48,color:'#ff8f9d',label:'G12V'},
@@ -19,7 +19,7 @@ const baseline=tracePath([],W,H,{noise:.018,seed:7});
     </button>
   </div>
   <div class="plot">
-    <svg viewBox="0 0 540 219" role="img" aria-label="Illustrative electropherogram showing selected KRAS codon 12 variant peaks and wild type. Positions and signal heights are schematic.">
+    <svg viewBox="0 -38 540 304" role="img" aria-label="STA™, Shifted Termination Assay. Illustrative electropherogram showing selected KRAS codon 12 variant peaks and wild type. Positions and signal heights are schematic.">
       <defs>
         {peaks.map((p,i)=><linearGradient id={'trace'+i} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stop-color={p.color} stop-opacity=".48"/><stop offset="1" stop-color={p.color} stop-opacity=".04"/>
@@ -39,13 +39,16 @@ const baseline=tracePath([],W,H,{noise:.018,seed:7});
           </g>
         })}
       </g>
-      <rect class="sweep" x="0" y="2" width="1.6" height={H} fill="#75eed9"/>
+      <rect class="sweep" x="0" y="-8" width="1.6" height={H+10} fill="#75eed9"/>
       <text class="axis" x="270" y="216" text-anchor="middle">Fragment size →</text>
+      {/* The STA tag rides along with the sweep, then settles under the graph and stays. */}
+      <g class="tag"><rect x="-37" y="-15" width="74" height="30" rx="15"/><text y="6" text-anchor="middle">STA™</text></g>
+      <text class="method" x="204" y="253">Shifted Termination Assay</text>
     </svg>
   </div>
   <figcaption>
     <span>Illustration of selected peaks</span>
-    <a href={legacyFile('KRAS Codon 12 Controls.jpg')} target="_blank" rel="noopener">View control data ↗</a>
+    <ImagePopup file="KRAS Codon 12 Controls.jpg" label="View control data" title="KRAS codon 12 · STA™ control data" caption="All codon 12 control mutations detected simultaneously in one tube." alt="STA electropherogram of the KRAS codon 12 controls, with a table that matches each numbered peak to its color, mutation and nucleotide change" width={762} height={427}/>
   </figcaption>
 </figure>
 <script is:inline>
@@ -69,9 +72,9 @@ const baseline=tracePath([],W,H,{noise:.018,seed:7});
   figure{margin:0;background:linear-gradient(130deg,#123653,#061d33);overflow:hidden;border:1px solid #a4dff33d;border-radius:16px;box-shadow:0 28px 58px -25px #0005;color:#d2e9f8}
   .bar,figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:15px 22px}
   .bar{font-size:clamp(13px,1.14vw,16px);font-weight:580;letter-spacing:-.02em;border-bottom:1px solid #c1e6ff24}
-  button,figcaption a{color:#8ef4df;font-size:13px;font-family:inherit;font-weight:550}
+  button,figcaption :global(.popup-link){color:#8ef4df;font-size:13px;font-family:inherit;font-weight:550}
   button{border:0;background:none;display:flex;align-items:center;gap:6px;padding:4px 0;cursor:pointer}
-  button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
+  button:hover,figcaption :global(.popup-link:hover){text-decoration:underline;text-underline-offset:4px}
   .plot{padding:14px 21px 0}
   .plot svg{width:100%;overflow:visible}
   .rule{stroke:#accbe0;stroke-opacity:.14;stroke-dasharray:3 4}
@@ -79,13 +82,27 @@ const baseline=tracePath([],W,H,{noise:.018,seed:7});
   .axis{fill:#b3cadd;font:14px var(--font-sans)}
   figcaption{color:#b3cadd;font-size:13px}
   .sweep{opacity:0}
+  .tag{transform:translate(157px,247px)}
+  .tag rect{fill:#75eed9}
+  .tag text{fill:#05263a;font:700 17px var(--font-sans);letter-spacing:.01em}
+  .method{fill:#e9f8ff;font:600 18px var(--font-sans);letter-spacing:-.01em}
   @media(prefers-reduced-motion:no-preference){
     .scan .wipe{animation:draw 3s ease-in-out both}
     .scan .sweep{animation:cursor 3s ease-in-out both}
+    .scan .tag{animation:ride 4.1s both}
+    .scan .method{animation:settle .5s 3.9s ease-out both}
+    /* 73.17% of 4.1s = the 3s sweep; the tag stops 37 units short of each edge. */
+    @keyframes ride{
+      0%{transform:translate(37px,-21px);animation-timing-function:ease-in-out}
+      73.17%{transform:translate(503px,-21px);animation-timing-function:ease-in-out}
+      78%{transform:translate(503px,-21px);animation-timing-function:cubic-bezier(.5,0,.15,1)}
+      100%{transform:translate(157px,247px)}
+    }
+    @keyframes settle{from{opacity:0;transform:translateX(-10px)}}
     @keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
     @keyframes cursor{0%{opacity:.9;transform:translateX(0)}99%{opacity:.9}100%{opacity:0;transform:translateX(540px)}}
   }
   @media(prefers-reduced-motion:reduce){button{display:none}}
-  @media(max-width:960px){.bar,figcaption{padding:12px 14px}.plot{padding:12px 14px 0}figcaption,figcaption a,button{font-size:12px}}
-  @media(max-width:500px){.bar{font-size:12px}.axis{font-size:18px}text{font-size:19px}figcaption,figcaption a{font-size:11px}.bar,figcaption{gap:4px}}
+  @media(max-width:960px){.bar,figcaption{padding:12px 14px}.plot{padding:12px 14px 0}figcaption,figcaption :global(.popup-link),button{font-size:12px}}
+  @media(max-width:500px){.bar{font-size:12px}.axis{font-size:18px}text{font-size:19px}.method{font-size:22px}.tag text{font-size:20px}figcaption,figcaption :global(.popup-link){font-size:12px}.bar,figcaption{gap:4px}}
 </style>

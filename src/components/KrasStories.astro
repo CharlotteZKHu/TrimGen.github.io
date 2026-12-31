@@ -1,5 +1,6 @@
 ---
 import {legacyFile} from '../data/site';
+import ImagePopup from './ImagePopup.astro';
 import SetupBudget from './SetupBudget.astro';
 import {graphic} from '../illustrations/kras.js';
 interface Props { kind:'sample'|'tubes' }
@@ -49,7 +50,7 @@ const biopsy=kind==='sample';
       <p>GP06 covers five KRAS codon 61 nucleotide variants. Two encode Q61H (CAT and CAC). The other three encode Q61R, Q61L and Q61E. One tube refers to the detection reaction only. Some PCR assays also multiplex targets.</p>
       <div class="links">
         <a href={legacyFile('GP06 KRAS 61 Manual V1.4.pdf')+'#page=4'} target="_blank" rel="noopener">GP06 manual · p. 4 ↗</a>
-        <a href={legacyFile('KRAS Codon 61 Controls_0.jpg')} target="_blank" rel="noopener">Control data ↗</a>
+        <ImagePopup file="KRAS Codon 61 Controls_0.jpg" label="Control data" title="KRAS codon 61 · STA™ control data" caption="Five codon 61 kit controls detected in one tube." alt="STA electropherogram of the KRAS codon 61 kit controls" width={768} height={409}/>
         <a href="/products/kras">KRAS kits →</a>
       </div>
     </details>

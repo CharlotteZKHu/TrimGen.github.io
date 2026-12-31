@@ -2,6 +2,11 @@
 const refs = {
   'XiFin · 2026 report':'https://www.xifin.com/news-and-events/press-release/diagnostic-lab-claim-denials-jumped-40-in-2025-new-xifin-research-report-finds/',
   'ASCO 2026 · Abstract 11194':'https://ascopubs.org/doi/10.1200/JCO.2026.44.16_suppl.11194',
+  'CMS · 2026 lab fee schedule':'https://www.cms.gov/medicare/payment/fee-schedules/clinical-laboratory-fee-schedule-clfs/files/26clabq4',
+  'JCO Oncology Practice 2026 · NGS turnaround':'https://doi.org/10.1200/OP-25-01191',
+  'JCO Precision Oncology 2018 · NGS vs. rapid EGFR':'https://pmc.ncbi.nlm.nih.gov/articles/PMC6200882/',
+  'LCD L38119 · Noridian':'https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdId=38119',
+  'LCD L38158 · WPS':'https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdId=38158',
   'Medicare.gov':'https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/your-coverage-options/compare-original-medicare-medicare-advantage',
   'CMS · NCD 90.2':'https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=372',
   'BCBSIL · Medicare Advantage, p. 31':'https://www.bcbsil.com/docs/provider/il/claims/um/2026-ma-pa-codelist.pdf#page=31',
@@ -24,46 +29,24 @@ const groups: {title:string; notes:[string,string][]; sources:(keyof typeof refs
     ['Interpreting a negative result','“No variant detected” applies to the sites tested and the assay’s detection limits. Both focused assays and broad panels can miss alterations outside their scope or below their detection threshold.']
   ],sources:['ASCO · Somatic testing','Carelon · Somatic tumor testing','NCI · Biomarker testing','FDA · Example assay limitations']}
 ];
-const report='https://ahca.myflorida.com/content/download/28224/file/2025%20Biomarker%20Implementation%20Report.pdf';
 const appealsReport='https://www.xifin.com/resource/blog-post/ccla-2026-key-takeaways-shaping-laboratory-reimbursement-in-2027/';
 const success=13; // XiFin reports an approximate success rate for appeals, not for all claims.
-const reasons=[
-  {name:'Missing prior authorization',share:31},
-  {name:'Duplicate billing',share:19},
-  {name:'Missing or inconsistent information',share:12}
+// 2026 Medicare Clinical Laboratory Fee Schedule amounts. CMS resets these each January.
+const rates=[
+  {name:'Broad-panel NGS',detail:'51 or more genes · CPT 81455',usd:2919.60},
+  {name:'Targeted KRAS test',detail:'One gene, exon 2 · CPT 81275',usd:193.25}
 ];
-const metrics=[
-  {value:46,display:'≈46%',prefix:'of biomarker claims were',focus:'initially denied'},
-  {value:31,display:'31%',prefix:'of those denials involved',focus:'missing prior authorization'}
+const ratio=Math.round(rates[0].usd/rates[1].usd);
+const dollars=(n:number)=>'$'+Math.round(n).toLocaleString('en-US');
+const rules=[
+  'Cancer is advanced, metastatic, recurrent, relapsed or refractory',
+  'Patient is seeking further treatment',
+  'Same test has not already covered the same genetic content',
+  'Test has passed a MolDX® technical assessment'
 ];
 ---
 <div class="scope">
   <h3>Claim denials &amp; appeals</h3>
-  <figure aria-label="Initial denials and the leading reason for denial among Florida Medicaid managed care biomarker claims">
-    <div class="jurisdiction">
-      <span>Florida Medicaid <span class="sub">Managed care</span></span>
-      <span class="period">FY 2023–24</span>
-    </div>
-    <div class="pair">
-      {metrics.map((m,i)=><div class="metric">
-        <div class="gauge">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="52"/>
-            <circle class="arc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray={m.value+' 100'} transform="rotate(-90 60 60)"/>
-          </svg>
-          <strong aria-label={i===0?'Approximately 46 percent':'31 percent'}>{m.display}</strong>
-        </div>
-        <p>{m.prefix} <b>{m.focus}</b></p>
-      </div>)}
-      <svg class="flow" viewBox="0 0 64 22" aria-hidden="true">
-        <path d="M2 11H60M50 2L60 11L50 20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" fill="none"/>
-      </svg>
-    </div>
-    <figcaption>
-      <span>Biomarker testing overall · No NGS-specific rate</span>
-      <a target="_blank" rel="noopener" href={report+'#page=4'}>2025 report ↗</a>
-    </figcaption>
-  </figure>
   <figure class="appeals" aria-label="XiFin analysis of molecular and genomic testing appeals, May through September 2026">
     <div class="source">
       <span>XiFin · Molecular &amp; genomic testing</span>
@@ -82,30 +65,52 @@ const metrics=[
       <a target="_blank" rel="noopener" href={appealsReport}>2026 analysis ↗</a>
     </figcaption>
   </figure>
+  <h3 class="slogan">Broad-panel NGS takes <span>more time, more paperwork and more money.</span></h3>
+  <p class="lead">When the question is one gene, a targeted STA™ kit keeps the test focused.</p>
+  <figure class="burden" aria-label="Payment, time and Medicare coverage conditions for broad-panel NGS and targeted testing">
+    <section>
+      <h4>More money at stake in every claim</h4>
+      <div class="money">
+        <strong class="times">≈{ratio}×<small>the Medicare payment (2026)</small></strong>
+        <div class="bars">
+          {rates.map(r=><div class="rate">
+            <span><b>{r.name}</b><small>{r.detail}</small></span><strong>{dollars(r.usd)}</strong>
+            <div class="track" aria-hidden="true"><i style={'width:'+(r.usd/rates[0].usd*100).toFixed(1)+'%'}></i></div>
+          </div>)}
+        </div>
+      </div>
+    </section>
+    <section>
+      <h4>More time before an answer</h4>
+      <div class="clocks">
+        <div><strong>32 days</strong><b>Broad-panel NGS</b><small>Median, specimen collection to report. Solid tumor tissue, 2024.</small></div>
+        <div><strong>≈3 hours</strong><b>STA™ assay</b><small>Laboratory assay time only. Excludes ordering, shipping and extraction.</small></div>
+      </div>
+    </section>
+    <section>
+      <h4>More conditions to document</h4>
+      <p class="need">In MolDX® regions, Medicare’s policy for solid tumor NGS (LCD L38119) covers a test only when <b>every</b> condition is met, including:</p>
+      <ul>
+        {rules.map(rule=><li><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="16" height="16" rx="4" stroke-opacity=".5"/><path d="M6 10.4l2.8 2.8L14.3 7"/></svg>{rule}</li>)}
+      </ul>
+    </section>
+    <figcaption>
+      <a target="_blank" rel="noopener" href={refs['CMS · 2026 lab fee schedule']}>2026 Medicare rates ↗</a>
+      <a target="_blank" rel="noopener" href={refs['JCO Oncology Practice 2026 · NGS turnaround']}>NGS turnaround study ↗</a>
+      <a target="_blank" rel="noopener" href={refs['LCD L38119 · Noridian']}>LCD L38119 ↗</a>
+    </figcaption>
+  </figure>
   <p class="check"><b>TrimGen kits target predefined variants.</b> For both targeted tests and broad panels, check the plan’s prior authorization and medical necessity requirements.</p>
   <div class="faq">
     <details name="scope-evidence">
-      <summary>Denials, appeals &amp; data sources<span aria-hidden="true"></span></summary>
+      <summary>Appeals data &amp; sources<span aria-hidden="true"></span></summary>
       <div class="notes">
-        <p>Florida Medicaid surveyed managed care plans about biomarker testing in FY 2023–24. The first figure covers all reported biomarker claims. The second covers only denied claims. An initial denial can change after review.</p>
-        <div class="ranking">
-          <strong>Top three reasons for denial</strong>
-          {reasons.map(r=><div class="reason">
-            <span>{r.name}</span><b>{r.share}%</b>
-            <div aria-hidden="true"><i style={'width:'+r.share+'%'}></i></div>
-          </div>)}
-          <p>Plans attributed 131,963 denials to missing prior authorization.</p>
-        </div>
-        <div class="sources">
-          <a target="_blank" rel="noopener" href={report+'#page=4'}>Florida AHCA · Initial denials, PDF p. 4 ↗</a>
-          <a target="_blank" rel="noopener" href={report+'#page=11'}>Reasons · Table 6, PDF p. 11 ↗</a>
-        </div>
         <div><strong>How we calculated the appeal figure</strong>
-          <p>XiFin reported that approximately {success}% of molecular and genomic testing appeals succeeded from May through September 2026. Subtracting that share from 100% gives approximately {100-success}% unsuccessful appeals. This separate analysis covers appeals across testing methods. It does not track the Florida claims or measure the final denial rate for NGS.</p>
+          <p>XiFin reported that approximately {success}% of molecular and genomic testing appeals succeeded from May through September 2026. Subtracting that share from 100% gives approximately {100-success}% unsuccessful appeals. This separate analysis covers appeals across testing methods. It does not measure the final denial rate for NGS.</p>
           <div class="sources"><a href={appealsReport} target="_blank" rel="noopener">XiFin · 2026 appeals analysis, section 5 ↗</a></div>
         </div>
         <div><strong>Other U.S. claims data</strong>
-          <p>In XiFin’s separate analysis, prior authorization accounted for 13.1% of genetic and molecular test denials in 2021 and 27.6% in 2025. The population differs from Florida Medicaid’s survey.</p>
+          <p>In XiFin’s separate analysis, prior authorization accounted for 13.1% of genetic and molecular test denials in 2021 and 27.6% in 2025.</p>
         </div>
         <div><strong>Oncology NGS</strong>
           <p>A 2026 ASCO abstract studied 7,271 patients with unreimbursed NGS tests, mostly for hematologic malignancies. The study lacked a total claim count from which to calculate a denial rate.</p>
@@ -113,6 +118,24 @@ const metrics=[
         <div class="sources">
           <a target="_blank" rel="noopener" href={refs['XiFin · 2026 report']}>XiFin · 2026 report ↗</a>
           <a target="_blank" rel="noopener" href={refs['ASCO 2026 · Abstract 11194']}>ASCO 2026 · Abstract 11194 ↗</a>
+        </div>
+      </div>
+    </details>
+    <details name="scope-evidence">
+      <summary>NGS cost, time &amp; LCD sources<span aria-hidden="true"></span></summary>
+      <div class="notes">
+        <div><strong>Medicare payment</strong>
+          <p>The 2026 Clinical Laboratory Fee Schedule lists $2,919.60 for CPT 81455 (51 or more genes) and $193.25 for CPT 81275 (KRAS exon 2). Smaller panels of 5 to 50 solid tumor genes (CPT 81445) are listed at $597.91. These are payment rates, not laboratory costs or kit prices. The codes describe the genes tested, not the STA™ method, and a broad panel reports many more genes. Confirm coding and rates with the payer.</p>
+        </div>
+        <div><strong>Turnaround time</strong>
+          <p>A study of 271,574 solid tumor samples from one commercial laboratory reported a median of 32 days in 2024 (interquartile range 22–51), down from 43 days in 2018. The time from biopsy to ordering was the largest contributor. The STA™ figure is TrimGen’s assay time and covers the laboratory step only, so the two figures measure different things.</p>
+          <p>For a like-for-like laboratory comparison, one hospital reported a median of 14 workdays for NGS and 7 for a rapid EGFR test, from accessioning to report. That rapid test was not an STA™ kit.</p>
+        </div>
+        <div><strong>Local coverage determinations (LCDs)</strong>
+          <p>L38119 applies in Noridian’s western states. WPS uses the same criteria in L38158. Other regions follow their own Medicare contractor’s policy together with NCD 90.2. These policies apply to NGS. They do not state a preference for targeted tests, which have their own medical necessity rules.</p>
+        </div>
+        <div class="sources">
+          {(['CMS · 2026 lab fee schedule','JCO Oncology Practice 2026 · NGS turnaround','JCO Precision Oncology 2018 · NGS vs. rapid EGFR','LCD L38119 · Noridian','LCD L38158 · WPS','CMS · NCD 90.2'] as const).map(label=><a href={refs[label]} target="_blank" rel="noopener">{label} ↗</a>)}
         </div>
       </div>
     </details>
@@ -127,32 +150,17 @@ const metrics=[
       </div>
     </details>)}
   </div>
-  <p class="scope-note">These studies did not compare reimbursement for TrimGen kits and broad-panel NGS.</p>
+  <p class="scope-note">These sources did not compare reimbursement for TrimGen kits and broad-panel NGS.</p>
 </div>
 <style>
   .scope{color:var(--ink-2);container-type:inline-size}
   h3{font-size:clamp(23px,2.1vw,31px);letter-spacing:-.035em;margin-bottom:16px;text-wrap:balance}
   p{margin:0;line-height:1.5}
-  figure{--gauge:clamp(98px,23cqi,138px);margin:0;color:#e2eff9;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 77% 34%,#123d58,#072438 84%);padding:0 clamp(14px,4cqi,27px)}
-  .jurisdiction,figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
-  .jurisdiction{padding:15px 0;border-bottom:1px solid #b7dcf72b;color:white;font-weight:620;font-size:clamp(14px,2.55cqi,17px);letter-spacing:-.01em}
-  .sub{color:#bed4e6;font-weight:460}
-  @container (min-width:501px){.sub::before{content:"· "}}
-  .period{font-size:13px;color:#d4e6f1;white-space:nowrap;font-weight:500;line-height:1.3}
-  .pair{display:grid;grid-template-columns:1fr 1fr;gap:3%;text-align:center;position:relative;margin:clamp(15px,2.8cqi,20px) -1.3cqi}
-  .metric{--color:#7cebd4;display:flex;flex-direction:column;align-items:center;gap:12px}
-  .metric:nth-child(2){--color:#ffcc81}
-  .gauge{width:var(--gauge);height:var(--gauge);position:relative;display:grid;place-items:center}
-  .gauge svg{position:absolute;top:0;left:0;width:100%;height:100%;fill:none;stroke:#ffffff24;stroke-width:9}
-  .arc{stroke:var(--color)}
-  .gauge strong{color:var(--color);letter-spacing:-.055em;font-size:calc(.27 * var(--gauge));font-weight:640;line-height:1.1;font-variant-numeric:tabular-nums}
-  .metric:first-child .gauge strong{font-size:calc(.242 * var(--gauge))}
-  .metric p{font-size:clamp(14px,2.65cqi,17px);color:#d3e5f2;line-height:1.35;text-wrap:balance}
-  .metric b{display:block;color:var(--color);font-weight:630;letter-spacing:-.01em}
-  .flow{width:clamp(24px,11cqi,69px);position:absolute;left:50%;top:calc(var(--gauge)/2);transform:translate(-50%,-50%);color:#9cbfd5}
-  figcaption{border-top:1px solid #b7dcf72b;padding:12px 0 14px;font-size:13px;color:#c4daea;line-height:1.45}
+  figure{margin:0;border-radius:16px;overflow:hidden;padding:0 clamp(14px,4cqi,27px)}
+  figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+  figcaption{font-size:13px;line-height:1.45}
   a{font-weight:570}
-  figcaption a{color:#a1f9e8;white-space:nowrap}
+  figcaption a{white-space:nowrap}
   a:hover{text-decoration:underline;text-underline-offset:3px}
   .check{font-size:15px;margin:15px 0;color:#345268}
   .check b{font-weight:630;color:#103c55}
@@ -169,41 +177,51 @@ const metrics=[
   .notes{font-size:14px;display:grid;gap:14px;padding:3px 2px 20px}
   .notes strong{display:block;font-weight:640;color:var(--ink);margin-bottom:3px}
   .sources{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px}
-  .ranking{border-radius:10px;background:#eef5f9;padding:16px}
-  .ranking p{font-size:13px;margin-top:13px}
-  .reason{display:grid;grid-template-columns:1fr auto;gap:5px 14px;margin-top:11px;font-size:13px;line-height:1.4}
-  .reason>div{grid-column:1/-1;height:7px;background:#d5e4ed;border-radius:10px;overflow:hidden}
-  .reason i{display:block;height:100%;background:#63849c;border-radius:10px}
-  .reason:first-of-type i{background:#008777}
+  .slogan{margin:30px 0 8px;line-height:1.16}
+  .slogan span{color:#9b4526}
+  .lead{margin-bottom:16px;font-size:16px}
+  .burden{color:#d6e7f3;background:radial-gradient(ellipse at 77% 20%,#123d58,#072438 84%)}
+  .burden section{padding:18px 0 20px;border-bottom:1px solid #b7dcf72b}
+  .burden h4{margin:0 0 13px;color:#fff;font-size:16px;font-weight:640;letter-spacing:-.015em}
+  .burden small{display:block;color:#bed4e6;font-size:13px;font-weight:460;line-height:1.4;letter-spacing:0}
+  .burden b{color:#fff;font-weight:620}
+  .money{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,5cqi,34px);align-items:center}
+  .times{color:#ffb98f;font-size:clamp(42px,9.5cqi,64px);line-height:1;font-weight:650;letter-spacing:-.055em}
+  .times small{margin-top:7px}
+  .bars{display:grid;gap:13px}
+  .rate{display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px 12px;font-size:15px;line-height:1.35}
+  .rate>strong{font-size:21px;font-weight:640;letter-spacing:-.03em;color:#ffb98f;font-variant-numeric:tabular-nums}
+  .track{grid-column:1/-1;height:11px;border-radius:6px;background:#ffffff17;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:6px;background:#e07a45}
+  .rate+.rate>strong{color:#7cebd4}.rate+.rate .track i{background:#4fd8bd}
+  .clocks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .clocks>div{padding:14px 16px 15px;border-radius:11px;background:#ffffff0e;line-height:1.4;font-size:15px}
+  .clocks strong{display:block;color:#ffb98f;font-size:clamp(26px,6cqi,38px);line-height:1.15;font-weight:650;letter-spacing:-.045em;margin-bottom:3px}
+  .clocks div+div strong{color:#7cebd4}
+  .clocks small{margin-top:4px}
+  .need{font-size:15px;margin-bottom:12px}
+  ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;font-size:14px;line-height:1.4}
+  li{display:flex;gap:9px;align-items:flex-start}
+  li svg{flex:none;color:#ffb98f;margin-top:1px}
+  .burden figcaption{justify-content:flex-start;gap:6px 20px;padding:13px 0 15px}
+  .burden figcaption a{color:#a1f9e8}
   @media(prefers-reduced-motion:no-preference){
-    .arc{animation:reveal .72s cubic-bezier(.25,.75,.15,1) both}
-    .metric:nth-child(2) .arc{animation-delay:.55s}
-    .flow path{animation:connect .44s ease-out .32s both}
-    @keyframes reveal{from{stroke-dasharray:0 100}}
-    @keyframes connect{from{opacity:0;transform:translateX(-12px)}}
+    .track i{animation:grow .8s .2s cubic-bezier(.25,.75,.15,1) both;transform-origin:left}
+    @keyframes grow{from{transform:scaleX(0)}}
   }
   @container (max-width:500px){
     h3{font-size:23px;margin-bottom:12px}
-    .jurisdiction{padding:12px 0}
-    .sub{display:block;font-size:12px;margin-top:1px}
-    .metric{gap:9px}
-    .metric p{font-size:clamp(13px,3.5cqi,15px);line-height:1.36;max-width:23ch}
-    .gauge strong{font-size:calc(.27 * var(--gauge))}
-    .flow{width:9cqi}
-    .check,summary{font-size:14px}
+    .slogan{margin:26px 0 7px}
+    .check,summary,.lead,.need{font-size:14px}
     .check{margin:13px 0}
-    figcaption{font-size:12px;padding:10px 0;gap:4px 8px}
+    .money{grid-template-columns:1fr;gap:15px}
+    .times{display:flex;align-items:baseline;gap:9px}
+    ul{grid-template-columns:1fr}
+    .clocks{gap:8px}.clocks>div{padding:12px}
+    .burden small,figcaption{font-size:12px}
     .scope-note{font-size:12px}
   }
-  @container (max-width:373px){
-    figure{--gauge:29cqi}
-    .metric p{font-size:13px}
-    .period{font-size:12px}
-    .flow{width:8cqi}
-    .sub{font-size:11.5px}
-    figcaption span{max-width:63%}
-  }
-  .appeals{margin-top:12px;background:#f1f6f9;color:var(--ink);border:1px solid #d4e3eb;padding-block:15px 13px}
+  .appeals{background:#f1f6f9;color:var(--ink);border:1px solid #d4e3eb;padding-block:15px 13px}
   .source,.outcome{display:flex;align-items:center;gap:4px 14px}
   .source{justify-content:space-between;flex-wrap:wrap;font-size:clamp(14px,2.45cqi,16px);font-weight:640;line-height:1.35;letter-spacing:-.016em}
   .source time{font-weight:500;color:#405b73;font-size:13px;letter-spacing:0}
@@ -216,7 +234,7 @@ const metrics=[
   .appeals figcaption a,.appeals figcaption b{color:#006b60}
   .appeals figcaption b{font-weight:610}
   @media(prefers-reduced-motion:no-preference){
-    .strip{animation:showAppeals .72s .75s ease-out both}
+    .strip{animation:showAppeals .72s .15s ease-out both}
     @keyframes showAppeals{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
   }
   @container(max-width:450px){

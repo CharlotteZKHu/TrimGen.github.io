@@ -1,7 +1,6 @@
 ---
 import {legacyFile} from '../data/site';
 import ImagePopup from './ImagePopup.astro';
-import SetupBudget from './SetupBudget.astro';
 import {graphic} from '../illustrations/kras.js';
 interface Props { kind:'sample'|'tubes' }
 const {kind}=Astro.props;
@@ -13,13 +12,13 @@ const biopsy=kind==='sample';
     <p>Move the needle from the tumor center toward the edge. As fewer tumor cells enter this sample, the KRAS variant peak fades into the Sanger background. Selective signal enrichment keeps the STA™ peak visible in this example.</p>
   </> : <>
     <h3>Five variants. One detection tube.</h3>
-    <p>What else could you test with the same biopsy? GP06 screens five KRAS codon 61 variants in one detection tube. A singleplex design would split the work across five separate reactions.</p>
+    <p>A small biopsy may not hold enough DNA for every mutation test. Singleplex PCR needs a separate reaction for each target, so the specimen has to be divided. GP06 screens five KRAS codon 61 variants in one detection tube.</p>
   </>}
   <figure data-scene={kind}>
     <div class="cap"><span>{biopsy?'KRAS  ·  Sampling position':'KRAS codon 61  ·  GP06'}</span><button type="button" data-replay aria-label={biopsy?'Replay biopsy illustration':'Replay tube comparison'}>↻ Replay</button></div>
     <div class="drawing" set:html={graphic(kind,4.3)}/>
     {biopsy && <label class="slider"><span>Tumor center</span><input type="range" min="0" max="100" value="100" aria-label="Illustrative sampling position from tumor center to edge"/><span>Tumor edge</span></label>}
-    <figcaption>{biopsy?'Arrows mark the variant. These simulated traces use independent scales. Tumor cell fraction differs from variant allele fraction (VAF).':'Colors identify the five targets. Filled drops show material left in a hypothetical equal-input comparison. Actual DNA use cannot be inferred from detection tube counts.'}</figcaption>
+    <figcaption>{biopsy?'Arrows mark the variant. These simulated traces use independent scales. Tumor cell fraction differs from variant allele fraction (VAF).':'Concept illustration. Both sides start with the same specimen. How many tests a specimen supports depends on DNA yield and assay input. Dollar signs follow the number of tubes and are not prices.'}</figcaption>
   </figure>
   {biopsy ? <>
     <h4>Reported KRAS detection levels</h4>
@@ -43,8 +42,7 @@ const biopsy=kind==='sample';
     </details>
     <button type="button" class="next" data-next-case>See how one specimen can cover five variants →</button>
   </> : <>
-    <p class="info"><b>Preserve options for follow-up testing.</b> Reducing the need to split a limited specimen may leave material for additional tests. The amount available depends on DNA recovery, amplification and assay input requirements.</p>
-    <SetupBudget/>
+    <p class="info"><b>Test every target before the specimen runs out.</b> Each separate reaction needs its own share of a limited sample. Detecting five variants together avoids dividing the specimen target by target.</p>
     <details>
       <summary>Target coverage and documentation</summary>
       <p>GP06 covers five KRAS codon 61 nucleotide variants. Two encode Q61H (CAT and CAC). The other three encode Q61R, Q61L and Q61E. One tube refers to the detection reaction only. Some PCR assays also multiplex targets.</p>

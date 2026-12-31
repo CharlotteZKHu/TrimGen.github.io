@@ -1,4 +1,4 @@
-# TrimGen V3.8 · NGS cost, time and coverage
+# TrimGen V3.9 · One specimen, five variants
 
 Open index.html in the review package. The home page supports #biopsy, #multiplex and #ngs to select a comparison. The comparison cards identify the TrimGen product, its capability and the comparison method. The NGS panel features XiFin's appeals analysis and a cost, time and Medicare coverage comparison. Product records, original assets and the other comparisons are unchanged.
 
@@ -18,17 +18,11 @@ Company copy reflects [TrimGen’s clinical laboratory customers](https://www.tr
 
 The needle, tissue sample, variant markers and tube counts are illustrations. GP06 coverage and the single detection tube format follow the TrimGen GP06 v1.4 manual, page 4. Two of the five nucleotide variants encode Q61H. The KRAS 1–2% figure is manufacturer-reported at family level. It is not a clinical accuracy rate or a GP06-specific 95% limit of detection. The clinical literature and manufacturer sources are linked in the page.
 
-## Annual setup comparison
+## One specimen, five variants
 
-Open index.html#multiplex and scroll to the calculator. Annual volume defaults to 1,000 samples. The singleplex example uses five separate detection reactions per specimen and GP06 uses one detection tube. Four fewer setups are valued using singleplex rates only. This figure excludes the GP06 price and cannot establish net savings.
+The tube graphic (index.html#multiplex) shows that a limited specimen may run out before five separate reactions are set up. Three of five is an example, not a measured limit. Dollar signs follow the tube count and are not prices. The annual cost calculator from V3.4 was removed in V3.9 so the site makes no savings estimate.
 
-The U.S. assumptions, retrieved December 18, 2026, are $0.568 per reaction for NEB M3004L ($284 for 500), $0.064 per empty tube (rounded mean of $62.15 and $66 per thousand), and $30.26 per hour (BLS May 2025 occupational median). The assumed 15 seconds of staff time per setup is illustrative. Supplier links and exclusions appear in the calculator. Tune all inputs to the lab's own purchases and workflow.
-
-For a second, independent cost comparison, enter a GP06 quote per kit and the lab’s GP06 handling time. The 32-reaction pack defaults to full utilization. Adjust usable samples and non-overlapping additional costs for each method. The comparison prorates costs and can show either method as less expensive. It does not model whole-kit purchasing, instruments, controls, or other steps unless included by the user. Inputs stay in the browser.
-
-Run node --test tools/costs.test.mjs to check the cost model.
-
-The readout animation uses separate illustrative scales, with no quantitative mapping from needle position or tumor content to variant allele fraction. The droplets model an equal-input hypothetical only. No DNA savings have been measured here.
+The readout animation uses separate illustrative scales, with no quantitative mapping from needle position or tumor content to variant allele fraction. No DNA savings have been measured here.
 
 ## Development
 

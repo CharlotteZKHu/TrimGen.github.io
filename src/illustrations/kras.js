@@ -71,24 +71,37 @@ function traces(p){
  }
  return s;
 }
-// Counterfactual equal portions for discussion only. No volume or DNA mass
-// is inferred from the GP06 tube count.
-function reserve(time){
- let s='<path d="M26 428H694" stroke="#3c5c70"/>';
- s+=label(360,461,'Specimen left for follow-up testing',24,'#ebf8ff',600);
- s+=label(360,489,'Five equal portions · one per test in this example',18,'#bcd5e4');
- for(const multi of [false,true]){
-   const x=multi?549:177;
-   let remaining=5;
-   for(let i=0;i<5;i++){
-     const used=multi?(i===0?ease((time-2.32)/.67):0):ease((time-.53-.185*i)/.48);
-     if(used>=.5)remaining--;
-     const dx=x+50*(i-2);
-     s+=`<g transform="translate(${dx} 531)"><path d="M0-22C-3-14-16-3-16 5A16 16 0 1 0 16 5C16-3 3-14 0-22Z" stroke="${used>.5?'#67869e':'#9dffeb'}" fill="#58e7c9" fill-opacity="${round((1-used)*.86)}" stroke-width="2"/><path d="M-10 4Q-11 11-5 14" stroke="white" stroke-opacity="${round(.75*(1-used))}" stroke-width="3" stroke-linecap="round" fill="none"/></g>`;
-   }
-   s+=label(x,589,remaining?remaining+(remaining===1?' portion left':' portions left'):'No portions left',23,multi?'#80f3da':'#dbe9f6',600);
+// Concept only: a small specimen can run out before five separate reactions
+// are set up. ENOUGH is an example, not a measured limit. Dollar signs follow
+// the tube count and are not prices.
+const ENOUGH=3,coral='#ff9d92';
+function mark(x,y,tested,op){
+ return `<g transform="translate(${x} ${y})" opacity="${round(op)}">`+(tested
+  ?'<circle r="12" fill="#58e7c9"/><path d="M-5.5 .5L-1.5 4.5L6-4" stroke="#05263a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+  :`<circle r="12" fill="#3a2a3a" stroke="${coral}" stroke-width="2" stroke-dasharray="4 3"/>`+label(0,6,'?',17,coral,700))+'</g>';
+}
+function coin(x,y,p){
+ return `<g transform="translate(${x} ${y}) scale(${round(.5+.5*p)})" opacity="${round(p)}"><circle r="23" fill="#ffd06f" stroke="#fff0c4" stroke-width="2"/><circle r="17.5" fill="none" stroke="#b9801f" stroke-opacity=".55" stroke-width="1.5"/>${label(0,9.5,'$',27,'#5c3a04',700)}</g>`;
+}
+// One specimen drop. Three drops at scale .433 have the same area as one at .75.
+const WHOLE=.75,PART=WHOLE/Math.sqrt(ENOUGH);
+const dropPath='M0-22C-3-14-16-3-16 5A16 16 0 1 0 16 5C16-3 3-14 0-22Z';
+function drop(x,y,size,op=1){
+ return `<g transform="translate(${round(x)} ${round(y)}) scale(${round(size)})" opacity="${round(op)}"><path d="${dropPath}" fill="#f58fab" stroke="#ffd3de" stroke-width="2.4"/><path d="M-9 5Q-9 12-3 14" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round" fill="none"/></g>`;
+}
+const ghost=(x,y,op)=>`<path transform="translate(${x} ${y}) scale(${WHOLE})" opacity="${round(op)}" d="${dropPath}" fill="none" stroke="#f58fab" stroke-opacity=".75" stroke-width="2.2" stroke-dasharray="4 4"/>`;
+function outcome(fill,short,together){
+ let s=`<rect x="12" y="340" width="336" height="142" rx="15" fill="#071d31" stroke="${coral}" stroke-opacity="${round(.25+.5*short)}"/>
+ <rect x="372" y="340" width="336" height="142" rx="15" fill="#071d31" stroke="#58e7c9" stroke-opacity="${round(.25+.5*together)}"/>`;
+ s+=`<g opacity="${round(short)}">${label(180,370,'Specimen may run out',23,coral,650)}</g><g opacity="${round(together)}">${label(540,370,'All five targets tested',23,'#84f4d6',650)}</g>`;
+ for(let i=0;i<5;i++)for(const multi of [false,true]){
+  const x=(multi?540:180)+64*(i-2),missed=!multi&&i>=ENOUGH;
+  s+=`<g opacity="${missed?round(1-.45*short):1}">`+label(x,405,targets[i],20,palette[i],600)+label(x,428,codons[i],17,'#c1d9e5')+'</g>';
+  s+=mark(x,456,!missed,multi?together:missed?short:ease((fill[i]-.6)/.4));
  }
- return s;
+ for(let i=0;i<5;i++)s+=coin(180+58*(i-2),529,ease(fill[i]/.5));
+ s+=coin(540,529,together);
+ return s+label(180,586,'More tubes',24,'#fff',650)+label(540,586,'Fewer tubes',24,'#7ef5dc',650);
 }
 function biopsyLayer(time){
  const p=ease((time-1.55)/2.45),a=14-23*p,rad=a*Math.PI/180;
@@ -133,37 +146,39 @@ const specimen=()=>`<g transform="translate(215 43) rotate(-13)">
  </g>`;
 function tubeBase(){
  let s=glass+specimen()+label(294,39,'One limited specimen',23,'#fff',650,'start')+label(294,65,'Biopsy or tissue section',19,'#c1d9e5',500,'start');
- s+=`<ellipse cx="549" cy="246" rx="152" ry="137" fill="url(#aura)"/>
- <path d="M360 83v6C360 104 177 92 177 113M360 89C360 104 549 92 549 113" stroke="#7299ae" fill="none" stroke-width="2"/>
+ s+=`<ellipse cx="540" cy="246" rx="152" ry="137" fill="url(#aura)"/>
+ <path d="M360 83v6C360 102 180 90 180 109M360 89C360 102 540 90 540 109" stroke="#7299ae" fill="none" stroke-width="2"/>
  <path d="M360 135V330" stroke="#426176" stroke-dasharray="4 5" />
  <circle cx="360" cy="232" r="22" fill="#163c53" stroke="#41607a"/>`;
- s+=label(360,238,'OR',15,'#d0e1eb',600)+label(177,139,'Singleplex PCR',22,'#dbe8f4',600)+label(549,139,'TrimGen GP06',22,'#85f3db',600)
- +label(177,165,'One target per tube',18,'#bdd0df')+label(549,165,'Five targets together',18,'#bdd0df');
- s+=label(177,320,'5 tubes',28,'#fff',650)+label(549,320,'1 detection tube',28,'#7ef5dc',650);
- s+='<path d="M26 344H694" stroke="#3c5c70"/>';
- for(let i=0;i<5;i++){
- const x=82+139*i;
- s+=point(x-38,373,5.5,palette[i])+label(x+6,380,targets[i],21,palette[i],600)+label(x+6,405,codons[i],18,'#c1d9e5');
- }
+ s+=label(360,238,'OR',15,'#d0e1eb',600)+label(180,133,'Singleplex PCR',22,'#dbe8f4',600)+label(540,133,'TrimGen GP06',22,'#85f3db',600)
+ +label(180,157,'One target per tube',18,'#bdd0df')+label(540,157,'Five targets together',18,'#bdd0df');
+ s+=label(180,320,'5 tubes',28,'#fff',650)+label(540,320,'1 detection tube',28,'#7ef5dc',650);
  return s;
 }
 function tubeLayer(time){
- let s='',dots='';
- const one=ease((time-2.4)/.65);
- s+=tube(549,186,.79,'#42f0c7',.17+.64*one);
+ const top=182,appear=ease((time-.1)/.4),split=ease((time-.75)/.35);
+ const fill=targets.map((_,i)=>ease((time-1.75-i*.25)/.5));
+ const short=ease((time-2.85)/.45),whole=ease((time-.9)/.85),liquid=ease((time-1.5)/.5),together=ease((time-2.6)/.45);
+ // GP06: the whole drop goes into one tube.
+ let s=ghost(540,top,ease((time-1)/.4))+tube(540,210,.64,'#42f0c7',.17+.64*liquid);
+ s+=drop(540,top+66*whole,WHOLE,appear);
+ // Singleplex: the same drop divides into three. The other tubes stay empty.
+ s+=ghost(180,top,split);
  for(let i=0;i<5;i++){
- const c=palette[i],end=49+64*i,p=ease((time-.28-i*.065)/1.21),q=ease((time-1.65-i*.065)/1.15);
- s+=tube(end,214,.49,c,.15+.8*p);
- const x1=177+(end-177)*p,y1=177+64*p,x2=549+(i-2)*10.5*q,y2=178+(49+(i%2)*12)*q;
- s+=`<path d="M177 178L${end} 209" stroke="${c}" stroke-opacity=".42" stroke-dasharray="3 4" fill="none"/>`;
- for(const [x,y,t] of [[x1,y1,p],[x2,y2,q]]){
- if(t>0)dots+=point(x,y,9,c,.18)+`<circle cx="${round(x)}" cy="${round(y)}" r="4.7" fill="${c}" stroke="white" stroke-width=".8"/>`;
+  const x=180+64*(i-2),filled=i<ENOUGH;
+  if(filled)s+=`<path d="M180 203L${x} 214" stroke="#f58fab" stroke-opacity="${round(.6*split)}" stroke-dasharray="3 4" fill="none"/>`;
+  s+=`<g opacity="${filled?1:.55}">`+tube(x,218,.49,palette[i],filled?.8*fill[i]:0)+'</g>';
  }
+ if(split<1)s+=drop(180,top,WHOLE,appear*(1-split));
+ for(let i=0;i<ENOUGH;i++){
+  const move=ease((time-1.3-i*.25)/.75),x0=180+23*(i-1)*split,x1=180+64*(i-2);
+  // Move across first, then fall into the tube.
+  if(split>0)s+=drop(x0+(x1-x0)*ease(move/.75),top+4+66*move**1.8,PART,split);
  }
- return s+dots+reserve(time);
+ return s+outcome(fill,short,together);
 }
 function graphic(kind,t){
  const isSample=kind==='sample',h=isSample?628:610;
- return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 ${h}" width="720" height="${h}" font-family="Arial,sans-serif" role="img" aria-label="${isSample?'A biopsy closer to the edge of a tumor can contain fewer tumor cells than a central sample. As the needle moves outward, the simulated Sanger variant peak fades into background while the STA peak remains distinct.':'One specimen compared across two alternative formats. Five separate detection tubes or one GP06 detection tube. Colored dots represent targets. In an illustrative equal-input example, four of five portions remain after the multiplex test.'}">${isSample?tissueField():tubeBase()}<g data-movable="">${isSample?biopsyLayer(t):tubeLayer(t)}</g></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 ${h}" width="720" height="${h}" font-family="Arial,sans-serif" role="img" aria-label="${isSample?'A biopsy closer to the edge of a tumor can contain fewer tumor cells than a central sample. As the needle moves outward, the simulated Sanger variant peak fades into background while the STA peak remains distinct.':'One limited specimen compared across two formats. Singleplex PCR needs five separate tubes, and in this example the specimen divides into only three drops, so two tubes stay empty and two targets go untested. With TrimGen GP06 the whole specimen goes into one detection tube that tests all five targets. Five dollar signs under the five tubes and one under the single tube show that more tubes cost more.'}">${isSample?tissueField():tubeBase()}<g data-movable="">${isSample?biopsyLayer(t):tubeLayer(t)}</g></svg>`;
 }
 export {graphic,biopsyLayer,tubeLayer};
